@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARDIN — Issue No. 1 — ABCGems</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Jost:ital,wght@0,200;0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-dark: #0D1A12;
+  --paper: #F5F0E8;
+  --deep-green: #1B3A2D;
+  --emerald: #3DAA6A;
+  --gold: #C9A84C;
+  --gold-light: #D4B96A;
+  --cream: #F2EDE4;
+  --cream-dark: #D6CFC3;
+  --text-dark: #1A1A18;
+  --text-body: #2C2C28;
+  --text-light: #6B6860;
+  --raspberry: #A03060;
+  --teal: #3A8A7A;
+
+  --font-display: 'Cormorant Garamond', 'Georgia', serif;
+  --font-body: 'EB Garamond', 'Georgia', serif;
+  --font-ui: 'Jost', 'Helvetica Neue', sans-serif;
+
+  --pw: 420px;
+  --ph: 594px;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--bg-dark);
+  font-family: var(--font-body);
+  color: var(--text-dark);
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(27,58,45,0.25) 0%, transparent 60%),
+    radial-gradient(ellipse at 70% 80%, rgba(10,20,16,0.4) 0%, transparent 60%);
+  pointer-events: none; z-index: 0;
+}
+
+/* ── Viewport & Track ── */
+#viewport {
+  position: fixed; inset: 0;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+#viewport.loaded { opacity: 1; }
+
+#track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+
+.spread {
+  width: 100vw;
+  height: 100vh;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Spread Inner: the physical "book" object ── */
+.spread-inner {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  box-shadow: 0 12px 60px rgba(0,0,0,0.55), 0 2px 12px rgba(0,0,0,0.3);
+  border-radius: 3px;
+}
+
+/* ── Pages ── */
+.page {
+  width: var(--pw);
+  height: var(--ph);
+  background: var(--paper);
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.page-left {
+  border-radius: 3px 0 0 3px;
+  border-right: 1px solid rgba(0,0,0,0.12);
+  box-shadow: inset -4px 0 12px rgba(0,0,0,0.04);
+}
+
+.page-right {
+  border-radius: 0 3px 3px 0;
+  border-left: 1px solid rgba(0,0,0,0.12);
+  box-shadow: inset 4px 0 12px rgba(0,0,0,0.04);
+}
+
+/* Paper texture */
+.page::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 50;
+}
+
+/* Spine line */
+.spine {
+  width: 2px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.06), rgba(0,0,0,0.14) 50%, rgba(0,0,0,0.06));
+  flex-shrink: 0;
+  position: relative;
+  z-index: 5;
+}
+
+.blank-page {
+  background: #111A14;
+  border: none;
+}
+.blank-page::after { display: none; }
+
+/* ── Page furniture ── */
+.page-number {
+  position: absolute; bottom: 22px;
+  font-family: var(--font-display);
+  font-size: 9.5px; font-weight: 300;
+  color: var(--text-light);
+  letter-spacing: 0.06em;
+  z-index: 10;
+}
+.page-left .page-number { left: 30px; }
+.page-right .page-number { right: 30px; }
+
+.running-header {
+  position: absolute; top: 22px;
+  font-family: var(--font-ui);
+  font-size: 7px; font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-light);
+  z-index: 10;
+}
+.page-left .running-header { left: 30px; }
+.page-right .running-header { right: 30px; }
+
+.page-content {
+  padding: 48px 34px 44px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 5;
+}
+
+/* ── Navigation ── */
+.nav-arrow {
+  position: fixed; top: 50%;
+  transform: translateY(-50%);
+  z-index: 1000;
+  width: 48px; height: 72px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.35s;
+  background: none; border: none; outline: none;
+}
+.nav-arrow:hover { opacity: 1 !important; }
+.nav-arrow.show { opacity: 0.35; }
+.nav-arrow svg { width: 18px; height: 18px; stroke: var(--cream); stroke-width: 1.5; fill: none; }
+.nav-prev { left: 20px; }
+.nav-next { right: 20px; }
+
+.spread-counter {
+  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+  font-family: var(--font-ui);
+  font-size: 10px; font-weight: 300;
+  letter-spacing: 0.18em;
+  color: rgba(242,237,228,0.35);
+  z-index: 1000;
+}
+
+.keyboard-hint {
+  position: fixed; bottom: 48px; left: 50%; transform: translateX(-50%);
+  font-family: var(--font-ui);
+  font-size: 10px; font-weight: 300;
+  letter-spacing: 0.12em;
+  color: rgba(242,237,228,0.45);
+  z-index: 1000;
+  transition: opacity 1.2s ease;
+  display: flex; align-items: center; gap: 8px;
+}
+.keyboard-hint .k {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 18px;
+  border: 1px solid rgba(242,237,228,0.25);
+  border-radius: 3px; font-size: 9px;
+}
+
+/* ════════════════════════════════════════
+   TYPOGRAPHY CLASSES
+   ════════════════════════════════════════ */
+
+.section-label {
+  font-family: var(--font-ui);
+  font-size: 7.5px; font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--text-light);
+  margin-bottom: 16px;
+}
+
+.headline {
+  font-family: var(--font-display);
+  font-weight: 300;
+  line-height: 1.12;
+  color: var(--text-dark);
+  letter-spacing: 0.01em;
+}
+
+.subhead {
+  font-family: var(--font-ui);
+  font-size: 10.5px; font-weight: 300;
+  line-height: 1.6;
+  color: var(--text-light);
+}
+
+.body {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  line-height: 1.72;
+  color: var(--text-body);
+  text-align: justify;
+  hyphens: auto;
+}
+
+.body + .body { margin-top: 10px; }
+
+.drop-cap::first-letter {
+  font-family: var(--font-display);
+  font-size: 52px; font-weight: 300;
+  float: left; line-height: 0.78;
+  margin: 4px 6px 0 0;
+  color: var(--deep-green);
+}
+
+.pull-quote {
+  font-family: var(--font-display);
+  font-style: italic; font-weight: 300;
+  line-height: 1.48;
+  color: var(--deep-green);
+}
+
+.pull-quote-border {
+  border-top: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+  padding: 14px 0;
+  margin: 14px 0;
+}
+
+.byline {
+  font-family: var(--font-ui);
+  font-size: 8px; font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-light);
+}
+
+/* ════════════════════════════════════════
+   SPREAD 1 — COVER
+   ════════════════════════════════════════ */
+
+.cover-page {
+  background: var(--deep-green) url('cover.png') center/cover no-repeat;
+}
+.cover-page::after { display: none; }
+
+.cover-texture {
+  position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.1) 40%, rgba(0,0,0,0.55) 100%);
+}
+
+.cover-inner {
+  position: relative; z-index: 5;
+  height: 100%; display: flex;
+  flex-direction: column; align-items: center;
+  padding: 64px 34px 28px;
+}
+
+.cover-masthead {
+  font-family: var(--font-display);
+  font-size: 72px; font-weight: 300;
+  letter-spacing: 0.22em;
+  color: var(--cream);
+  white-space: nowrap;
+}
+
+.cover-rule {
+  width: 72px; height: 1px;
+  background: var(--gold);
+  margin: 18px 0 16px;
+}
+
+.cover-issue {
+  font-family: var(--font-ui);
+  font-size: 9px; font-weight: 400;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin-bottom: auto;
+}
+
+.cover-theme {
+  font-family: var(--font-display);
+  font-style: italic; font-size: 24px; font-weight: 300;
+  color: var(--cream); opacity: 0.82;
+  margin-bottom: 56px;
+  letter-spacing: 0.02em;
+}
+
+.cover-bottom {
+  width: 100%;
+  display: flex; justify-content: space-between; align-items: flex-end;
+}
+
+.cover-brand {
+  font-family: var(--font-ui);
+  font-size: 8px; font-weight: 400;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(242,237,228,0.4);
+}
+
+.barcode {
+  width: 50px; height: 30px;
+  display: flex; gap: 1.5px; align-items: flex-end;
+}
+.barcode i {
+  flex: 1; background: rgba(242,237,228,0.3);
+  display: block; font-style: normal;
+}
+
+/* ════════════════════════════════════════
+   SPREAD 2 — TOC & EDITOR'S NOTE
+   ════════════════════════════════════════ */
+
+.toc-head {
+  font-family: var(--font-display);
+  font-size: 28px; font-weight: 300;
+  color: var(--text-dark);
+  margin-bottom: 32px;
+}
+
+.toc-list { list-style: none; }
+
+.toc-item {
+  display: flex; align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+.toc-item:last-child { border-bottom: none; }
+
+.toc-num {
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 300;
+  color: var(--deep-green);
+  width: 42px; flex-shrink: 0;
+}
+
+.toc-title {
+  font-family: var(--font-body);
+  font-size: 14px; color: var(--text-dark);
+}
+
+.toc-sub {
+  font-size: 11px; color: var(--text-light);
+  font-style: italic; margin-left: 6px;
+}
+
+.toc-footer {
+  font-family: var(--font-ui);
+  font-size: 7px; letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-light);
+  padding-top: 12px;
+  border-top: 1px solid rgba(0,0,0,0.08);
+  margin-top: auto;
+}
+
+.note-label {
+  font-family: var(--font-ui);
+  font-size: 8px; font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--text-light);
+  margin-bottom: 22px;
+}
+
+.pq-large {
+  font-family: var(--font-display);
+  font-style: italic; font-weight: 300;
+  font-size: 20px; line-height: 1.48;
+  color: var(--deep-green);
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(0,0,0,0.08);
+}
+
+.pq-mark {
+  font-size: 44px; line-height: 0;
+  vertical-align: middle;
+  color: var(--gold);
+  margin-right: 3px;
+  font-style: normal;
+}
+
+/* ════════════════════════════════════════
+   SPREAD 3 — STONE FEATURE (single stone)
+   ════════════════════════════════════════ */
+
+.stone-white {
+  background: #FFFFFF;
+}
+
+.dark-page {
+  background: var(--deep-green);
+}
+.dark-page::after { display: none; }
+.dark-page .page-number { color: rgba(242,237,228,0.35); }
+.dark-page .running-header { color: rgba(242,237,228,0.35); }
+
+.stone-display {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+
+.gem {
+  position: relative; cursor: default;
+  transition: filter 0.4s;
+}
+.gem:hover { filter: brightness(1.12); }
+.gem:hover .gem-glow { opacity: 0.55; }
+
+.gem-oval {
+  width: 150px; height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 40% 34%,
+    #5ACA7A 0%, #3DAA6A 20%, #2A7A4A 45%, #1B5A3A 68%, #1B3A2D 100%);
+  position: relative; overflow: hidden;
+}
+
+.gem-spec {
+  position: absolute;
+  width: 38px; height: 22px;
+  background: radial-gradient(ellipse,
+    rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.08) 55%, transparent 100%);
+  top: 24%; left: 28%;
+  border-radius: 50%;
+  transform: rotate(-18deg);
+}
+
+.gem-photo {
+  width: 180px; height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 20px rgba(61,170,106,0.35));
+  transition: filter 0.4s;
+}
+.gem:hover .gem-photo {
+  filter: drop-shadow(0 4px 30px rgba(61,170,106,0.55));
+}
+
+.gem-glow {
+  position: absolute; inset: -24px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse,
+    rgba(61,170,106,0.35) 0%, transparent 70%);
+  opacity: 0.2;
+  transition: opacity 0.4s;
+  z-index: -1;
+}
+
+.stone-wt {
+  font-family: var(--font-display);
+  font-size: 34px; font-weight: 300;
+  color: var(--cream);
+  margin-top: 26px;
+  letter-spacing: 0.06em;
+}
+
+.stone-cap {
+  font-family: var(--font-ui);
+  font-size: 8px; font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(242,237,228,0.5);
+  margin-top: 10px;
+  text-align: center;
+}
+
+.stone-desc {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 13px; font-weight: 300;
+  color: rgba(242,237,228,0.65);
+  margin-top: 8px;
+}
+
+/* Specs sidebar */
+.specs {
+  margin-top: auto;
+  border-top: 1px solid rgba(0,0,0,0.08);
+  padding-top: 16px;
+}
+
+.spec-row { margin-bottom: 7px; display: flex; gap: 8px; align-items: baseline; }
+
+.spec-label {
+  font-family: var(--font-ui);
+  font-size: 7px; font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-light);
+  width: 80px; flex-shrink: 0;
+}
+
+.spec-val {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  color: var(--text-dark);
+}
+
+/* ════════════════════════════════════════
+   SPREAD 4 — CURATION STATEMENT + SINGLE STONE
+   ════════════════════════════════════════ */
+
+.display-hl {
+  font-family: var(--font-display);
+  font-size: 46px; font-weight: 300;
+  line-height: 1.08;
+  color: var(--text-dark);
+}
+
+.display-sub {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 16px; font-weight: 300;
+  color: var(--text-light);
+  line-height: 1.5;
+  margin-top: 14px;
+}
+
+/* ════════════════════════════════════════
+   IMAGE PAGES
+   ════════════════════════════════════════ */
+
+.img-page { position: relative; overflow: hidden; }
+.img-page::after { display: none; }
+
+.img-bg {
+  position: absolute; inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+
+.img-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top,
+    rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.2) 40%, transparent 68%);
+}
+
+.img-caption {
+  position: absolute;
+  bottom: 28px; left: 28px; right: 28px;
+  z-index: 5;
+}
+
+.img-caption-text {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 15px; font-weight: 300;
+  line-height: 1.52;
+  color: var(--cream);
+}
+
+.img-caption-credit {
+  font-family: var(--font-ui);
+  font-size: 7px; letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(242,237,228,0.4);
+  margin-top: 8px;
+}
+
+/* ════════════════════════════════════════
+   ALEXANDRITE PAIR
+   ════════════════════════════════════════ */
+
+.alex-pair {
+  display: flex; align-items: center;
+  justify-content: center; gap: 22px;
+  margin: 20px 0;
+}
+
+.alex-stone { text-align: center; }
+
+.alex-oval {
+  width: 120px; height: 150px;
+  border-radius: 50%;
+  position: relative; overflow: hidden;
+  margin: 0 auto 10px;
+  transition: box-shadow 0.4s;
+}
+.alex-stone:hover .alex-oval {
+  box-shadow: 0 0 28px rgba(61,170,106,0.25);
+}
+
+.alex-day {
+  background: radial-gradient(ellipse at 38% 32%,
+    #6AD0B0, #4ABAAA 25%, #3A9A8A 50%, #2A6A6A 75%, #1A4A4A);
+}
+
+.alex-night {
+  background: radial-gradient(ellipse at 38% 32%,
+    #DA7AA0, #C05A80 25%, #A03060 50%, #702040 75%, #401020);
+}
+
+.alex-label {
+  font-family: var(--font-ui);
+  font-size: 8px; font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-light);
+}
+
+.alex-arrow {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 4px;
+}
+.alex-arrow svg {
+  width: 28px; height: 10px;
+  stroke: var(--gold); stroke-width: 1; fill: none;
+}
+.alex-arrow span {
+  font-family: var(--font-ui);
+  font-size: 7px; letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.alex-info {
+  text-align: center; margin-top: 8px;
+}
+.alex-info-main {
+  font-family: var(--font-ui);
+  font-size: 9px; font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-body);
+}
+.alex-info-sub {
+  font-family: var(--font-display);
+  font-style: italic; font-size: 12px;
+  color: var(--text-light);
+  margin-top: 4px;
+}
+
+/* ════════════════════════════════════════
+   BACK MATTER
+   ════════════════════════════════════════ */
+
+.listing {
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+.listing:last-child { border-bottom: none; }
+
+.listing-name {
+  font-family: var(--font-display);
+  font-size: 17px; font-weight: 400;
+  color: var(--text-dark);
+  margin-bottom: 2px;
+}
+
+.listing-details {
+  font-family: var(--font-ui);
+  font-size: 8px; font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-light);
+  margin-bottom: 4px;
+}
+
+.listing-desc {
+  font-family: var(--font-display);
+  font-style: italic; font-size: 11.5px;
+  color: var(--text-body);
+}
+
+/* Colophon */
+.colophon {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  height: 100%; padding: 40px 34px;
+}
+
+.colophon-mast {
+  font-family: var(--font-display);
+  font-size: 46px; font-weight: 300;
+  letter-spacing: 0.32em;
+  color: var(--text-dark);
+  text-indent: 0.32em;
+  margin-bottom: 10px;
+}
+
+.colophon-issue {
+  font-family: var(--font-ui);
+  font-size: 8px; font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--text-light);
+  margin-bottom: 28px;
+}
+
+.colophon-rule {
+  width: 36px; height: 1px;
+  background: var(--gold);
+  margin-bottom: 24px;
+}
+
+.colophon-pub {
+  font-family: var(--font-ui);
+  font-size: 9px; font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-body);
+  margin-bottom: 16px;
+}
+
+.colophon-line {
+  font-family: var(--font-body);
+  font-size: 10px; line-height: 1.8;
+  color: var(--text-light);
+}
+
+.colophon-close {
+  font-family: var(--font-display);
+  font-style: italic; font-size: 11.5px;
+  color: var(--text-body);
+  max-width: 270px;
+  line-height: 1.6;
+  margin: 22px 0 28px;
+}
+
+.colophon-mark {
+  font-family: var(--font-ui);
+  font-size: 7px; font-weight: 400;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--cream-dark);
+}
+
+/* ── Responsive ── */
+@media (max-height: 660px), (max-width: 1000px) {
+  :root { --pw: 340px; --ph: 480px; }
+  .cover-masthead { font-size: 56px; letter-spacing: 0.18em; }
+  .headline { font-size: 26px !important; }
+  .display-hl { font-size: 36px; }
+}
+
+@media (min-width: 1600px) and (min-height: 900px) {
+  :root { --pw: 470px; --ph: 664px; }
+  .cover-masthead { font-size: 82px; letter-spacing: 0.24em; }
+}
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<button class="nav-arrow nav-prev" id="navPrev" aria-label="Previous">
+  <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+</button>
+<button class="nav-arrow nav-next show" id="navNext" aria-label="Next">
+  <svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg>
+</button>
+
+<div class="spread-counter" id="counter">1 / 8</div>
+
+<div class="keyboard-hint" id="hint">
+  <span class="k">&larr;</span><span class="k">&rarr;</span> to navigate
+</div>
+
+<!-- ═══════════════════ MAGAZINE ═══════════════════ -->
+<div id="viewport">
+<div id="track">
+
+
+<!-- ─── SPREAD 1: COVER ─── -->
+<div class="spread">
+  <div class="spread-inner">
+    <div class="page page-left blank-page"></div>
+    <div class="spine"></div>
+    <div class="page page-right cover-page">
+      <div class="cover-texture"></div>
+      <div class="cover-inner">
+        <div class="cover-masthead">JARDIN</div>
+        <div class="cover-rule"></div>
+        <div class="cover-issue">ISSUE NO. 1 &nbsp;&middot;&nbsp; 2025</div>
+        <div class="cover-theme">On the Origins of Green</div>
+        <div class="cover-bottom">
+          <div class="cover-brand">ABCGEMS</div>
+          <div class="barcode">
+            <i style="height:100%"></i><i style="height:68%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:48%"></i><i style="height:100%"></i><i style="height:78%"></i><i style="height:100%"></i><i style="height:58%"></i><i style="height:100%"></i><i style="height:100%"></i><i style="height:38%"></i><i style="height:100%"></i><i style="height:88%"></i><i style="height:100%"></i><i style="height:68%"></i><i style="height:100%"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─── SPREAD 2: CONTENTS & EDITOR'S NOTE ─── -->
+<div class="spread">
+  <div class="spread-inner">
+    <div class="page page-left">
+      <div class="running-header">JARDIN &nbsp;&middot;&nbsp; ISSUE NO. 1 &nbsp;&middot;&nbsp; 2025</div>
+      <div class="page-content">
+        <div class="toc-head">In This Issue</div>
+        <ul class="toc-list">
+          <li class="toc-item"><span class="toc-num">04</span><span class="toc-title">From the Collection</span></li>
+          <li class="toc-item"><span class="toc-num">18</span><span class="toc-title">The Muzo Question</span><span class="toc-sub">feature editorial</span></li>
+          <li class="toc-item"><span class="toc-num">32</span><span class="toc-title">Stone Notes</span></li>
+          <li class="toc-item"><span class="toc-num">44</span><span class="toc-title">Origins</span></li>
+          <li class="toc-item"><span class="toc-num">52</span><span class="toc-title">On Alexandrite</span></li>
+        </ul>
+        <div class="toc-footer">JARDIN &nbsp;&middot;&nbsp; A BIANNUAL PUBLICATION BY ABCGEMS</div>
+      </div>
+      <div class="page-number">2</div>
+    </div>
+    <div class="spine"></div>
+    <div class="page page-right">
+      <div class="running-header">EDITOR'S NOTE</div>
+      <div class="page-content">
+        <div class="note-label">A Note from ABCGems</div>
+        <div class="pq-large">
+          <span class="pq-mark">&ldquo;</span>Every emerald is a small piece of geological time. The jardin&thinsp;&mdash;&thinsp;the garden of inclusions within&thinsp;&mdash;&thinsp;is its autobiography.&rdquo;
+        </div>
+        <p class="body">
+          We named this publication <em>Jardin</em> because the word captures everything we believe about the stones we handle. In gemology, <em>jardin</em> refers to the garden of inclusions inside an emerald&thinsp;&mdash;&thinsp;the tiny fractures, mineral traces, and fluid pockets that form over millions of years deep in the earth. Most of the trade treats inclusions as flaws. We see them as signatures. They tell you where a stone was born, what forces shaped it, and why no two emeralds are ever truly alike.
+        </p>
+        <p class="body">
+          This first issue is concerned with origins. Not in the abstract sense, but in the specific, geological, consequential sense: why a Colombian emerald from Muzo is not the same as a Zambian stone from Kafubu, even when both are vivid green and eye-clean. Why provenance is not a marketing story but a material fact. And why, in an age when laboratories can synthesize emeralds indistinguishable to the naked eye, the question of where a stone comes from has never mattered more.
+        </p>
+        <p class="body">
+          <em>Jardin</em> is not a catalog. You will not find prices here, or minimum order quantities, or calls to action. What you will find are stones that have earned attention, and writing that tries to explain why. We believe the wholesale market deserves a publication that treats these materials with the same seriousness we bring to sourcing them. If a stone is worth cutting, it is worth understanding.
+        </p>
+      </div>
+      <div class="page-number">3</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─── SPREAD 3: STONE FEATURE — SINGLE STONE ─── -->
+<div class="spread">
+  <div class="spread-inner">
+    <div class="page page-left stone-white">
+      <div class="page-content stone-display">
+        <div class="gem">
+          <img src="./emerald-hero.png" alt="6.24ct Colombian Emerald" class="gem-photo">
+        </div>
+        <div class="stone-wt" style="color:var(--text-dark);">6.24 ct</div>
+        <div class="stone-cap" style="color:var(--text-light);">Colombian Emerald &nbsp;&middot;&nbsp; Muzo Region &nbsp;&middot;&nbsp; AGL Certified</div>
+        <div class="stone-desc" style="color:var(--text-body);">Vivid bluish-green, exceptional saturation</div>
+      </div>
+      <div class="page-number">4</div>
+    </div>
+    <div class="spine"></div>
+    <div class="page page-right">
+      <div class="running-header">FROM THE COLLECTION &nbsp;&middot;&nbsp; No. 01</div>
+      <div class="page-content">
+        <div class="section-label">FROM THE COLLECTION</div>
+        <div class="headline" style="font-size:32px; margin-bottom:10px;">The Muzo Standard</div>
+        <div class="subhead" style="margin-bottom:18px;">What separates a fine Colombian emerald from everything else is not just color. It is the specific quality of its light.</div>
+        <p class="body">
+          The Muzo mining district sits in the western fold of Colombia's Eastern Cordillera, a region of steep valleys and persistent cloud cover where emeralds have been pulled from black shale since before the Spanish arrived. The geology is unique: hydrothermal fluids rich in chromium and vanadium percolated through sedimentary rock at relatively low temperatures, producing crystals with a color saturation found nowhere else on earth.
+        </p>
+        <p class="body">
+          This stone is a 6.24-carat oval from the Muzo region, certified by the American Gemological Laboratories. Its color grade is vivid bluish-green, the highest designation in AGL's system, awarded to fewer than five percent of the Colombian emeralds they examine. The saturation is extraordinary: even under fluorescent light, the stone maintains its depth.
+        </p>
+        <div class="specs" style="margin-top:16px;">
+          <div class="spec-row"><span class="spec-label">Origin</span><span class="spec-val">Colombia, Muzo</span></div>
+          <div class="spec-row"><span class="spec-label">Weight</span><span class="spec-val">6.24 carats</span></div>
+          <div class="spec-row"><span class="spec-label">Dimensions</span><span class="spec-val">11.2 &times; 9.1 &times; 6.8 mm</span></div>
+          <div class="spec-row"><span class="spec-label">Shape</span><span class="spec-val">Oval</span></div>
+          <div class="spec-row"><span class="spec-label">Color</span><span class="spec-val">Vivid Bluish-Green</span></div>
+          <div class="spec-row"><span class="spec-label">Clarity</span><span class="spec-val">Eye Clean</span></div>
+          <div class="spec-row"><span class="spec-label">Treatment</span><span class="spec-val">Minor Oil</span></div>
+          <div class="spec-row"><span class="spec-label">Certification</span><span class="spec-val">AGL &middot; US1093847</span></div>
+        </div>
+      </div>
+      <div class="page-number">5</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─── SPREAD 4: CURATION STATEMENT + SINGLE ZAMBIAN STONE ─── -->
+<div class="spread">
+  <div class="spread-inner">
+    <div class="page page-left">
+      <div class="running-header">JARDIN &nbsp;&middot;&nbsp; ISSUE NO. 1 &nbsp;&middot;&nbsp; 2025</div>
+      <div class="page-content" style="justify-content:center;">
+        <div class="display-hl">Eight<br>Stones.</div>
+        <div class="display-sub">Each one sourced. Each one considered.</div>
+        <p class="body" style="margin-top:22px; max-width:320px;">
+          We do not present inventory. Every stone in this issue was selected from hundreds of candidates, not for perfection in the clinical sense, but for character. A stone earns its place here when it has something to say&thinsp;&mdash;&thinsp;an unusual origin, a color that stops conversation, a clarity that reveals its geology. These are stones that reward attention, and that is the only criterion that matters to us.
+        </p>
+      </div>
+      <div class="page-number">6</div>
+    </div>
+    <div class="spine"></div>
+    <div class="page page-right stone-white">
+      <div class="page-content stone-display">
+        <div class="gem">
+          <div class="gem-oval" style="background: radial-gradient(ellipse at 40% 34%, #6ADA8A 0%, #4AAA6A 22%, #3A8A5A 48%, #2A6A4A 70%, #1B4A2D 100%);">
+            <div class="gem-spec"></div>
+          </div>
+        </div>
+        <div class="stone-wt" style="color:var(--text-dark);">5.17 ct</div>
+        <div class="stone-cap" style="color:var(--text-light);">Zambian Emerald &nbsp;&middot;&nbsp; Kafubu &nbsp;&middot;&nbsp; G&uuml;belin Certified</div>
+        <div class="stone-desc" style="color:var(--text-body);">Vivid green with blue secondary, exceptional transparency</div>
+      </div>
+      <div class="page-number">7</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─── SPREAD 5: EDITORIAL FEATURE OPENING ─── -->
+<div class="spread">
+  <div class="spread-inner">
+    <div class="page page-left img-page">
+      <div class="img-bg" style="background-image: url('./kagem1-scaled__1_.jpg'); background-color: #3A5A3A;"></div>
+      <div class="img-overlay"></div>
+      <div class="img-caption">
+        <div class="img-caption-text">The Kafubu fields, Zambia. The source of the world's finest emeralds outside Colombia.</div>
+        <div class="img-caption-credit">Photograph: Kagem Mining Limited</div>
+      </div>
+    </div>
+    <div class="spine"></div>
+    <div class="page page-right">
+      <div class="running-header">FEATURE &nbsp;&middot;&nbsp; ORIGINS</div>
+      <div class="page-content">
+        <div class="section-label">FEATURE &nbsp;&middot;&nbsp; ORIGINS</div>
+        <div class="headline" style="font-size:26px; margin-bottom:8px;">The Muzo Question: Why Origin Still Matters in an Age of Synthetics</div>
+        <div class="byline" style="margin-bottom:16px;">By the Editors of Jardin</div>
+        <p class="body drop-cap">
+          In 1537, when Spanish conquistadors first seized the Muzo mines from the Muisca people, they did not fully understand what they had found. They knew the green stones were valuable&thinsp;&mdash;&thinsp;the indigenous population had been trading them across the continent for centuries&thinsp;&mdash;&thinsp;but the Spanish imagined the supply was inexhaustible. Five centuries later, the Muzo district produces fewer fine emeralds each year than it did a decade ago, and the geological conditions that created them will never occur again. Every Colombian emerald is, in a meaningful sense, finite.
+        </p>
+        <p class="body">
+          This finitude has always underpinned the market. But in the last ten years, a new pressure has entered the equation: laboratory-grown emeralds that are chemically identical to natural stones. Hydrothermal synthesis, the same process nature used over millions of years, can now be replicated in a matter of weeks. The resulting crystals are flawless, vivid, and available in any size. They are also, by every metric that matters to a serious buyer, fundamentally different from what comes out of the ground.
+        </p>
+        <p class="body">
+          The difference is not chemical. It is not optical. It is geological, and it is historical. A natural emerald from Muzo carries within its crystal structure a record of the specific conditions under which it formed: the temperature of the hydrothermal fluid, the composition of the host rock, the tectonic pressures that opened the veins through which mineralized water flowed.
+        </p>
+        <p class="body">
+          Over the past five years, the premium for certified Colombian origin has increased by roughly forty percent at the wholesale level. Zambian emeralds from Kafubu have seen similar gains. As synthetics proliferate, natural provenance becomes more valuable, not less.
+        </p>
+      </div>
+      <div class="page-number">19</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─── SPREAD 6: EDITORIAL CONTINUED ─── -->
+<div class="spread">
+  <div class="spread-inner">
+    <div class="page page-left">
+      <div class="running-header">THE MUZO QUESTION</div>
+      <div class="page-content">
+        <p class="body">
+          The history of the Colombian emerald trade is inseparable from the history of empire. When the Spanish began shipping Muzo stones to Europe in the sixteenth century, they inadvertently created the first global market for colored gemstones. Colombian emeralds reached the courts of the Ottomans, the Safavids, and the Mughals within decades&thinsp;&mdash;&thinsp;carried along trade routes that predated European colonialism by centuries but were suddenly flooded with new supply.
+        </p>
+        <p class="body">
+          The Mughal emperors became the most devoted collectors. They developed a tradition of inscribing emeralds with prayers, names, and dates&thinsp;&mdash;&thinsp;a practice that produced some of the most important gems in recorded history. The Mughal Emerald, a 217.80-carat Colombian stone inscribed with Shi'a prayers and dated to 1695, sold at Christie's in 2019.
+        </p>
+        <div class="pull-quote pull-quote-border" style="font-size:16px;">
+          &ldquo;The Spanish crown paid for wars with Colombian emeralds. The Mughal emperors inscribed them with prayers. They knew something we are still learning.&rdquo;
+        </div>
+        <p class="body">
+          That history matters now more than it has in a generation. As the laboratory-grown sector matures, the colored stone market is undergoing a fundamental revaluation. Buyers who once purchased primarily on color and clarity are now asking about origin, about mining conditions, about the chain of custody from mine to market. This is not sentiment. It is strategy.
+        </p>
+        <p class="body">
+          The implications for designers and manufacturers are significant. A ring set with a Muzo emerald is not the same proposition as a ring set with a laboratory stone, even if the two are visually identical. The difference is meaning, and meaning is what luxury has always sold.
+        </p>
+      </div>
+      <div class="page-number">20</div>
+    </div>
+    <div class="spine"></div>
+    <div class="page page-right img-page">
+      <div class="img-bg" style="background-image: url('./our-mines-1_c77782f-scaled.jpg'); background-color: #6A5A2A;"></div>
+      <div class="img-overlay"></div>
+      <div class="img-caption">
+        <div class="img-caption-text">Open-pit extraction, Kafubu Basin. The mine operates at altitude; the stones are carried down by hand.</div>
+        <div class="img-caption-credit">Photograph: Gemfields Group</div>
+      </div>
+      <div class="page-number" style="color:rgba(242,237,228,0.35);">21</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─── SPREAD 7: ALEXANDRITE FEATURE ─── -->
+<div class="spread">
+  <div class="spread-inner">
+    <div class="page page-left">
+      <div class="running-header">JARDIN &nbsp;&middot;&nbsp; ISSUE NO. 1 &nbsp;&middot;&nbsp; 2025</div>
+      <div class="page-content">
+        <div class="section-label">ON ALEXANDRITE</div>
+        <div class="headline" style="font-size:29px; margin-bottom:8px;">The Stone That Changes Its Mind</div>
+        <div class="subhead" style="margin-bottom:16px;">Alexandrite remains the most underestimated stone in the wholesale market. That is beginning to change.</div>
+        <p class="body">
+          Alexandrite was discovered in 1830 in the emerald mines of the Ural Mountains, near the Tokovaya River. The story holds that Finnish mineralogist Nils Gustaf Nordenskiöld identified the stone on the day that future Tsar Alexander II came of age. The stone's remarkable property&thinsp;&mdash;&thinsp;green in daylight, red under candlelight&thinsp;&mdash;&thinsp;mirrored the imperial military colors, and the gem was named for the young prince.
+        </p>
+        <p class="body">
+          The color-change phenomenon is caused by chromium, the same element responsible for the green in emerald. In alexandrite, chromium ions occupy specific sites in a chrysoberyl crystal lattice, creating an absorption spectrum that transmits both green and red wavelengths almost equally. Under daylight, the stone appears teal. Under incandescent light, the same stone shifts to raspberry or burgundy. In fine material, it is a complete transformation.
+        </p>
+        <p class="body">
+          Russian alexandrite effectively ceased production in the early twentieth century. Since the 1980s, Brazil has emerged as the primary source of fine material, with deposits in Minas Gerais producing stones that rival the best Russian examples. The best Brazilian stones&thinsp;&mdash;&thinsp;those with strong teal-to-raspberry change&thinsp;&mdash;&thinsp;now command prices approaching fine Colombian emeralds per carat.
+        </p>
+        <p class="body">
+          For designers, alexandrite offers something no other stone can: a piece of jewelry that is genuinely two different objects depending on the light. A ring worn to a daylight lunch is cool and composed; the same ring at a candlelit dinner is warm and dramatic. The market is beginning to recognize this: alexandrite demand among independent designers has roughly doubled in three years.
+        </p>
+      </div>
+      <div class="page-number">52</div>
+    </div>
+    <div class="spine"></div>
+    <div class="page page-right">
+      <div class="running-header">ON ALEXANDRITE</div>
+      <div class="page-content" style="justify-content:center; align-items:center;">
+        <div class="alex-pair">
+          <div class="alex-stone">
+            <div class="alex-oval alex-day"><div class="gem-spec"></div></div>
+            <div class="alex-label">Under Daylight</div>
+          </div>
+          <div class="alex-arrow">
+            <svg viewBox="0 0 28 10">
+              <line x1="0" y1="5" x2="28" y2="5"/>
+              <polyline points="22,1 28,5 22,9"/>
+              <polyline points="6,1 0,5 6,9"/>
+            </svg>
+            <span>Color Change</span>
+          </div>
+          <div class="alex-stone">
+            <div class="alex-oval alex-night"><div class="gem-spec"></div></div>
+            <div class="alex-label">Under Incandescent</div>
+          </div>
+        </div>
+        <div class="alex-info">
+          <div class="alex-info-main">Brazilian Alexandrite &nbsp;&middot;&nbsp; 3.18 ct &nbsp;&middot;&nbsp; GIA Certified</div>
+          <div class="alex-info-sub">Color change: Teal to Raspberry &nbsp;&middot;&nbsp; Strong</div>
+        </div>
+        <div style="max-width:310px; margin-top:20px;">
+          <div class="pull-quote pull-quote-border" style="font-size:14.5px;">
+            &ldquo;There is no other stone in the world that is essentially two different stones depending on the light. That is not a curiosity. That is a story.&rdquo;
+          </div>
+        </div>
+      </div>
+      <div class="page-number">53</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─── SPREAD 8: BACK MATTER & COLOPHON ─── -->
+<div class="spread">
+  <div class="spread-inner">
+    <div class="page page-left">
+      <div class="running-header">STONE NOTES</div>
+      <div class="page-content">
+        <div class="section-label" style="margin-bottom:22px;">STONE NOTES</div>
+        <div class="listing">
+          <div class="listing-name">No. 05 &mdash; Zambian Emerald</div>
+          <div class="listing-details">5.17 ct &nbsp;&middot;&nbsp; Kafubu, Zambia &nbsp;&middot;&nbsp; G&uuml;belin Certified</div>
+          <div class="listing-desc">Vivid green with blue secondary, exceptional transparency. Unusual size for Zambian material.</div>
+        </div>
+        <div class="listing">
+          <div class="listing-name">No. 06 &mdash; Colombian Emerald</div>
+          <div class="listing-details">2.88 ct &nbsp;&middot;&nbsp; Chivor, Colombia &nbsp;&middot;&nbsp; SSEF Certified</div>
+          <div class="listing-desc">Classic Chivor character: lighter saturation than Muzo, with exceptional clarity and a distinctive bluish overtone.</div>
+        </div>
+        <div class="listing">
+          <div class="listing-name">No. 07 &mdash; Brazilian Alexandrite</div>
+          <div class="listing-details">1.94 ct &nbsp;&middot;&nbsp; Minas Gerais, Brazil &nbsp;&middot;&nbsp; GIA Certified</div>
+          <div class="listing-desc">Strong color change from teal-green to purplish-red. Fine eye-clean clarity, rare at this degree of change.</div>
+        </div>
+        <div class="listing">
+          <div class="listing-name">No. 08 &mdash; Colombian Emerald</div>
+          <div class="listing-details">8.31 ct &nbsp;&middot;&nbsp; Muzo, Colombia &nbsp;&middot;&nbsp; AGL Certified</div>
+          <div class="listing-desc">The anchor stone of this issue. Deep vivid green, moderate jardin, minor oil. A collector-grade emerald.</div>
+        </div>
+        <div class="toc-footer" style="margin-top:auto;">ALL STONES AVAILABLE FOR TRADE INQUIRY &nbsp;&middot;&nbsp; CERTIFICATION ON FILE</div>
+      </div>
+      <div class="page-number">58</div>
+    </div>
+    <div class="spine"></div>
+    <div class="page page-right">
+      <div class="colophon">
+        <div class="colophon-mast">JARDIN</div>
+        <div class="colophon-issue">Issue No. 1 &nbsp;&middot;&nbsp; 2025</div>
+        <div class="colophon-rule"></div>
+        <div class="colophon-pub">Published by ABCGems</div>
+        <div class="colophon-line">Emerald &amp; Alexandrite Wholesalers</div>
+        <div class="colophon-line">Trade Inquiries: trade@abcgems.com</div>
+        <div class="colophon-line">New York &nbsp;&middot;&nbsp; Bogot&aacute; &nbsp;&middot;&nbsp; Jaipur</div>
+        <div class="colophon-close">
+          <em>Jardin</em> is distributed biannually to trade buyers, independent designers, and collectors. To receive future issues or to inquire about featured stones, please contact us directly.
+        </div>
+        <div class="colophon-rule"></div>
+        <div class="colophon-mark">ABCGEMS</div>
+      </div>
+      <div class="page-number">59</div>
+    </div>
+  </div>
+</div>
+
+
+</div>
+</div>
+
+<script>
+(function(){
+  var track = document.getElementById('track');
+  var vp = document.getElementById('viewport');
+  var counter = document.getElementById('counter');
+  var hint = document.getElementById('hint');
+  var prev = document.getElementById('navPrev');
+  var next = document.getElementById('navNext');
+  var total = document.querySelectorAll('.spread').length;
+  var cur = 0, busy = false;
+
+  function go(i){
+    if(busy || i < 0 || i >= total) return;
+    busy = true; cur = i;
+    track.style.transform = 'translateX(-' + (cur * 100) + 'vw)';
+    counter.textContent = (cur+1) + ' / ' + total;
+    prev.classList.toggle('show', cur > 0);
+    next.classList.toggle('show', cur < total - 1);
+    setTimeout(function(){ busy = false; }, 650);
+  }
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight') { go(cur+1); e.preventDefault(); }
+    if(e.key === 'ArrowLeft') { go(cur-1); e.preventDefault(); }
+  });
+
+  prev.addEventListener('click', function(){ go(cur-1); });
+  next.addEventListener('click', function(){ go(cur+1); });
+
+  var tx = 0;
+  document.addEventListener('touchstart', function(e){ tx = e.changedTouches[0].screenX; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    var d = tx - e.changedTouches[0].screenX;
+    if(Math.abs(d) > 50){ d > 0 ? go(cur+1) : go(cur-1); }
+  }, {passive:true});
+
+  window.addEventListener('load', function(){
+    vp.classList.add('loaded');
+    setTimeout(function(){ hint.style.opacity = '0'; }, 3200);
+  });
+
+  prev.classList.remove('show');
+})();
+</script>
+</body>
+</html>
