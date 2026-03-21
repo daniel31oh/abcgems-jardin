@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stone Story Booklet — 6.24 ct Colombian Emerald — ABC Gems</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Jost:ital,wght@0,200;0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --paper: #F5F0E8;
+  --forest: #1B3A2D;
+  --emerald: #2D6A4F;
+  --gold: #9A7B2F;
+  --ink: #1A1A14;
+  --mist: #6B6558;
+  --bg: #0D1A12;
+
+  --font-display: 'Cormorant Garamond', 'Georgia', serif;
+  --font-body: 'EB Garamond', 'Georgia', serif;
+  --font-ui: 'Jost', 'Helvetica Neue', sans-serif;
+
+  --pw: 420px;
+  --ph: 594px;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  font-family: var(--font-body);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(27,58,45,0.2) 0%, transparent 60%),
+    radial-gradient(ellipse at 70% 80%, rgba(10,20,16,0.35) 0%, transparent 60%);
+  pointer-events: none; z-index: 0;
+}
+
+/* ── Viewport & Track ── */
+#viewport {
+  position: fixed; inset: 0;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+#viewport.loaded { opacity: 1; }
+
+#track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+
+.spread {
+  width: 100vw;
+  height: 100vh;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spread-inner {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  box-shadow: 0 12px 60px rgba(0,0,0,0.55), 0 2px 12px rgba(0,0,0,0.3);
+  border-radius: 3px;
+}
+
+/* ── Pages ── */
+.page {
+  width: var(--pw);
+  height: var(--ph);
+  background: var(--paper);
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.page-left {
+  border-radius: 3px 0 0 3px;
+  border-right: 1px solid rgba(0,0,0,0.12);
+  box-shadow: inset -4px 0 12px rgba(0,0,0,0.04);
+}
+
+.page-right {
+  border-radius: 0 3px 3px 0;
+  border-left: 1px solid rgba(0,0,0,0.12);
+  box-shadow: inset 4px 0 12px rgba(0,0,0,0.04);
+}
+
+/* Paper texture */
+.page::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 50;
+}
+
+.spine {
+  width: 2px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.06), rgba(0,0,0,0.14) 50%, rgba(0,0,0,0.06));
+  flex-shrink: 0;
+  position: relative;
+  z-index: 5;
+}
+
+.blank-page {
+  background: #111A14;
+  border: none;
+}
+.blank-page::after { display: none; }
+
+.page-content {
+  padding: 44px 34px 36px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 5;
+}
+
+/* ── Navigation ── */
+.nav-arrow {
+  position: fixed; top: 50%;
+  transform: translateY(-50%);
+  z-index: 1000;
+  width: 48px; height: 72px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.35s;
+  background: none; border: none; outline: none;
+}
+.nav-arrow:hover { opacity: 1 !important; }
+.nav-arrow.show { opacity: 0.35; }
+.nav-arrow svg { width: 18px; height: 18px; stroke: var(--paper); stroke-width: 1.5; fill: none; }
+.nav-prev { left: 20px; }
+.nav-next { right: 20px; }
+
+.spread-counter {
+  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+  font-family: var(--font-ui);
+  font-size: 10px; font-weight: 300;
+  letter-spacing: 0.18em;
+  color: rgba(242,237,228,0.35);
+  z-index: 1000;
+}
+
+.keyboard-hint {
+  position: fixed; bottom: 48px; left: 50%; transform: translateX(-50%);
+  font-family: var(--font-ui);
+  font-size: 10px; font-weight: 300;
+  letter-spacing: 0.12em;
+  color: rgba(242,237,228,0.4);
+  z-index: 1000;
+  transition: opacity 1.2s ease;
+  display: flex; align-items: center; gap: 8px;
+}
+.keyboard-hint kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  border: 1px solid rgba(242,237,228,0.2);
+  border-radius: 3px;
+  font-family: var(--font-ui);
+  font-size: 9px;
+}
+
+/* ── Shared typographic elements ── */
+.section-header {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--forest);
+  margin-bottom: 12px;
+}
+
+.gold-rule {
+  width: 100%;
+  height: 1px;
+  background: var(--gold);
+  margin-bottom: 22px;
+  opacity: 0.6;
+}
+
+.page-num {
+  position: absolute;
+  bottom: 22px;
+  font-family: var(--font-ui);
+  font-size: 8px;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  color: var(--mist);
+  z-index: 10;
+}
+.page-left .page-num { left: 30px; }
+.page-right .page-num { right: 30px; }
+
+/* ════════════════════════════════════════
+   COVER
+   ════════════════════════════════════════ */
+.cover-page {
+  background: #FFFFFF;
+  border-color: rgba(200,200,200,0.3);
+}
+
+.cover-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 34px 28px;
+  position: relative;
+  z-index: 5;
+}
+
+.gemstone-container {
+  margin-bottom: 32px;
+  width: 200px;
+  height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gemstone {
+  width: 200px;
+  height: 260px;
+  position: relative;
+}
+
+.gemstone img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.cover-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 300;
+  color: var(--ink);
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.cover-subtitle {
+  font-family: var(--font-ui);
+  font-size: 8px;
+  font-weight: 300;
+  letter-spacing: 0.28em;
+  color: #888078;
+  text-align: center;
+}
+
+.cover-mark {
+  position: absolute;
+  bottom: 24px;
+  right: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.cover-mark-leaf { opacity: 0.4; }
+
+.cover-mark-text {
+  font-family: var(--font-ui);
+  font-size: 6.5px;
+  font-weight: 300;
+  letter-spacing: 0.28em;
+  color: var(--mist);
+  opacity: 0.5;
+}
+
+/* ════════════════════════════════════════
+   THE PORTRAIT (specs)
+   ════════════════════════════════════════ */
+.spec-table {
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+.spec-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(107,101,88,0.1);
+}
+
+.spec-label {
+  font-family: var(--font-ui);
+  font-size: 7px;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--mist);
+  flex-shrink: 0;
+}
+
+.spec-value {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--ink);
+  text-align: right;
+}
+
+.cert-block {
+  padding-top: 14px;
+  margin-top: 4px;
+}
+
+.cert-label {
+  font-family: var(--font-ui);
+  font-size: 7px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--forest);
+  margin-bottom: 8px;
+}
+
+.cert-institution {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 12px;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+
+.cert-report {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  font-weight: 300;
+  color: var(--mist);
+  margin-bottom: 6px;
+}
+
+.cert-origin-confirmed {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  font-weight: 400;
+  color: var(--emerald);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.checkmark {
+  display: inline-flex;
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  background: var(--emerald);
+  align-items: center;
+  justify-content: center;
+}
+.checkmark svg {
+  width: 7px; height: 7px;
+  stroke: white;
+  stroke-width: 2.5;
+  fill: none;
+}
+
+.treatment-note {
+  margin-top: auto;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 9.5px;
+  line-height: 1.55;
+  color: var(--mist);
+  border-top: 1px solid rgba(107,101,88,0.12);
+  padding-top: 12px;
+}
+
+/* ════════════════════════════════════════
+   CERTIFICATION
+   ════════════════════════════════════════ */
+.cert-document {
+  flex: 1;
+  border: 1px solid rgba(154,123,47,0.3);
+  border-radius: 2px;
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 12px;
+}
+
+.cert-doc-header {
+  text-align: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(107,101,88,0.15);
+}
+
+.cert-doc-institution {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--forest);
+  letter-spacing: 0.04em;
+  margin-bottom: 3px;
+}
+
+.cert-doc-subtitle {
+  font-family: var(--font-ui);
+  font-size: 7px;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+
+.cert-doc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 4.5px 0;
+  border-bottom: 1px solid rgba(107,101,88,0.06);
+}
+
+.cert-doc-label {
+  font-family: var(--font-ui);
+  font-size: 7px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+
+.cert-doc-value {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--ink);
+}
+
+.origin-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  padding: 4px 10px;
+  border: 1.5px solid var(--emerald);
+  border-radius: 2px;
+  font-family: var(--font-ui);
+  font-size: 7px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--emerald);
+  align-self: center;
+}
+
+.cert-doc-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 8.5px;
+  line-height: 1.5;
+  color: var(--mist);
+  text-align: center;
+  border-top: 1px solid rgba(107,101,88,0.1);
+}
+
+.cert-bottom-note {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 9px;
+  line-height: 1.55;
+  color: var(--mist);
+}
+
+/* ════════════════════════════════════════
+   THE LANDSCAPE (full bleed)
+   ════════════════════════════════════════ */
+.landscape-page {
+  background: #111;
+}
+.landscape-page::after { display: none; }
+
+.landscape-img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.landscape-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.landscape-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.65) 100%);
+}
+
+.landscape-caption {
+  position: absolute;
+  bottom: 28px;
+  left: 28px;
+  right: 28px;
+  z-index: 5;
+}
+
+.landscape-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 24px;
+  font-weight: 300;
+  color: var(--paper);
+  margin-bottom: 6px;
+  letter-spacing: 0.02em;
+}
+
+.landscape-text {
+  font-family: var(--font-ui);
+  font-size: 8px;
+  font-weight: 300;
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+  color: rgba(242,237,228,0.7);
+  max-width: 300px;
+}
+
+/* ════════════════════════════════════════
+   THE STORY
+   ════════════════════════════════════════ */
+.story-headline {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--forest);
+  line-height: 1.15;
+  margin-bottom: 16px;
+  letter-spacing: 0.01em;
+}
+
+.story-prose {
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  line-height: 1.68;
+  color: var(--ink);
+  text-align: justify;
+  hyphens: auto;
+}
+
+.story-prose p {
+  margin-bottom: 8px;
+}
+
+.drop-cap {
+  float: left;
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 0.78;
+  color: var(--forest);
+  margin-right: 5px;
+  margin-top: 4px;
+  padding-right: 2px;
+}
+
+/* ════════════════════════════════════════
+   ORIGIN MAP
+   ════════════════════════════════════════ */
+.map-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: -5px 0 8px;
+}
+
+.map-container svg {
+  width: 100%;
+  max-height: 260px;
+}
+
+.map-heading {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--forest);
+  margin-bottom: 6px;
+}
+
+.map-desc {
+  font-family: var(--font-body);
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.map-coords {
+  font-family: var(--font-ui);
+  font-size: 7.5px;
+  font-weight: 300;
+  letter-spacing: 0.2em;
+  color: var(--mist);
+}
+
+@keyframes pulse {
+  0%, 100% { r: 3; opacity: 1; }
+  50% { r: 6; opacity: 0.4; }
+}
+
+/* ════════════════════════════════════════
+   IN CONTEXT
+   ════════════════════════════════════════ */
+.context-heading {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--forest);
+  margin-bottom: 12px;
+}
+
+.context-prose {
+  font-family: var(--font-body);
+  font-size: 10px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.context-prose p {
+  margin-bottom: 8px;
+}
+
+.context-closing {
+  margin-top: auto;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 9.5px;
+  line-height: 1.55;
+  color: var(--mist);
+  border-top: 1px solid rgba(107,101,88,0.12);
+  padding-top: 10px;
+  text-align: center;
+}
+
+/* ════════════════════════════════════════
+   BACK COVER
+   ════════════════════════════════════════ */
+.back-cover {
+  background: var(--forest);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+}
+.back-cover::after { display: none; }
+
+.back-leaf {
+  margin-bottom: 28px;
+  opacity: 0.6;
+}
+
+.back-jardin {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 300;
+  letter-spacing: 0.3em;
+  color: var(--paper);
+  text-indent: 0.3em;
+  margin-bottom: 14px;
+  opacity: 0.85;
+}
+
+.back-rule {
+  width: 48px;
+  height: 1px;
+  background: var(--gold);
+  margin-bottom: 18px;
+  opacity: 0.5;
+}
+
+.back-brand {
+  font-family: var(--font-ui);
+  font-size: 7px;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.6;
+  margin-bottom: 6px;
+  text-indent: 0.28em;
+}
+
+.back-url {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  font-weight: 300;
+  letter-spacing: 0.14em;
+  color: rgba(242,237,228,0.45);
+  margin-bottom: 24px;
+}
+
+.back-closing {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 10px;
+  color: rgba(242,237,228,0.4);
+  letter-spacing: 0.02em;
+}
+
+/* ── Responsive ── */
+@media (max-height: 700px) {
+  :root { --pw: 340px; --ph: 480px; }
+  .story-headline { font-size: 22px; }
+  .story-prose { font-size: 9.5px; }
+  .gemstone-container { width: 160px; height: 210px; }
+  .gemstone { width: 160px; height: 210px; }
+}
+@media (min-height: 900px) {
+  :root { --pw: 460px; --ph: 650px; }
+}
+
+</style>
+</head>
+<body>
+
+<div id="viewport">
+<div id="track">
+
+
+<!-- ─── SPREAD 1: COVER (single page) ─── -->
+<div class="spread">
+  <div class="spread-inner">
+    <div class="page page-left blank-page"></div>
+    <div class="spine"></div>
+    <div class="page page-right cover-page">
+      <div class="cover-content">
+
+        <div class="gemstone-container">
+          <div class="gemstone">
+            <img src="emerald-hero.png" alt="6.24 ct Colombian Emerald">
+          </div>
+        </div>
+
+        <div class="cover-title">Colombian Emerald &nbsp;&middot;&nbsp; 6.24 ct</div>
+        <div class="cover-subtitle">Muzo Region &nbsp;&middot;&nbsp; AGL Certified</div>
+
+        <div class="cover-mark">
+          <div class="cover-mark-leaf">
+            <svg width="16" height="20" viewBox="0 0 24 28" fill="none">
+              <path d="M12 2C12 2 4 8 4 16C4 20.4 7.6 24 12 24C16.4 24 20 20.4 20 16C20 8 12 2 12 2Z" stroke="#9A7B2F" stroke-width="0.8" fill="none" opacity="0.6"/>
+              <path d="M12 6V22" stroke="#9A7B2F" stroke-width="0.5" opacity="0.4"/>
+            </svg>
+          </div>
+          <div class="cover-mark-text">JARDIN</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─── SPREAD 2: PORTRAIT (left) + CERTIFICATION (right) ─── -->
+<div class="spread">
+  <div class="spread-inner">
+
+    <!-- Page 2: The Portrait -->
+    <div class="page page-left">
+      <div class="page-content">
+        <div class="section-header">The Portrait</div>
+        <div class="gold-rule"></div>
+
+        <div class="spec-table">
+          <div class="spec-row">
+            <span class="spec-label">Weight</span>
+            <span class="spec-value">6.24 carats</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Dimensions</span>
+            <span class="spec-value">11.2 &times; 9.1 &times; 6.8 mm</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Shape</span>
+            <span class="spec-value">Oval brilliant</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Color</span>
+            <span class="spec-value">Vivid bluish-green</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Tone</span>
+            <span class="spec-value">Medium-dark</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Clarity</span>
+            <span class="spec-value">Eye clean</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Treatment</span>
+            <span class="spec-value">Minor oil (industry standard)</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-label">Origin</span>
+            <span class="spec-value">Muzo Region, Colombia</span>
+          </div>
+        </div>
+
+        <div class="cert-block">
+          <div class="gold-rule" style="margin-bottom:12px;"></div>
+          <div class="cert-label">Certification</div>
+          <div class="cert-institution">American Gemological Laboratories</div>
+          <div class="cert-report">Report No. US1093847</div>
+          <div class="cert-origin-confirmed">
+            <span class="checkmark"><svg viewBox="0 0 10 10"><polyline points="2,5.5 4.5,8 8,3"/></svg></span>
+            Origin confirmed: Colombia
+          </div>
+        </div>
+
+        <div class="treatment-note">
+          Minor oil treatment is the centuries-old industry standard for emeralds and does not diminish the stone's natural character or value.
+        </div>
+
+        <div class="page-num">2</div>
+      </div>
+    </div>
+
+    <div class="spine"></div>
+
+    <!-- Page 3: Certification -->
+    <div class="page page-right">
+      <div class="page-content">
+        <div class="section-header">Certification</div>
+        <div class="gold-rule"></div>
+
+        <div class="cert-document">
+          <div class="cert-doc-header">
+            <div class="cert-doc-institution">American Gemological Laboratories</div>
+            <div class="cert-doc-subtitle">Colored Stone Report</div>
+          </div>
+
+          <div class="cert-doc-row">
+            <span class="cert-doc-label">Certificate No.</span>
+            <span class="cert-doc-value">US1093847</span>
+          </div>
+          <div class="cert-doc-row">
+            <span class="cert-doc-label">Description</span>
+            <span class="cert-doc-value">Natural Emerald</span>
+          </div>
+          <div class="cert-doc-row">
+            <span class="cert-doc-label">Weight</span>
+            <span class="cert-doc-value">6.24 carats</span>
+          </div>
+          <div class="cert-doc-row">
+            <span class="cert-doc-label">Measurements</span>
+            <span class="cert-doc-value">11.2 &times; 9.1 &times; 6.8 mm</span>
+          </div>
+          <div class="cert-doc-row">
+            <span class="cert-doc-label">Shape / Cut</span>
+            <span class="cert-doc-value">Oval Brilliant</span>
+          </div>
+          <div class="cert-doc-row">
+            <span class="cert-doc-label">Color</span>
+            <span class="cert-doc-value">Vivid Bluish-Green</span>
+          </div>
+          <div class="cert-doc-row">
+            <span class="cert-doc-label">Transparency</span>
+            <span class="cert-doc-value">Transparent</span>
+          </div>
+          <div class="cert-doc-row">
+            <span class="cert-doc-label">Clarity</span>
+            <span class="cert-doc-value">Eye Clean</span>
+          </div>
+          <div class="cert-doc-row">
+            <span class="cert-doc-label">Geographic Origin</span>
+            <span class="cert-doc-value">Colombia</span>
+          </div>
+          <div class="cert-doc-row">
+            <span class="cert-doc-label">Treatment</span>
+            <span class="cert-doc-value">Minor clarity enhancement (oil/resin)</span>
+          </div>
+
+          <div style="text-align:center; margin-top: 10px;">
+            <span class="origin-stamp">
+              <svg width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="2,5.5 4.5,8 8,3" stroke="currentColor" stroke-width="1.5"/></svg>
+              Origin Confirmed
+            </span>
+          </div>
+
+          <div class="cert-doc-footer">
+            The above conclusions are based on standard gemological examination.
+          </div>
+        </div>
+
+        <div class="cert-bottom-note">
+          Original laboratory report accompanies this stone.
+        </div>
+
+        <div class="page-num">3</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ─── SPREAD 3: FROM THE EARTH (left) + THE STORY (right) ─── -->
+<div class="spread">
+  <div class="spread-inner">
+
+    <!-- Page 4: The Landscape -->
+    <div class="page page-left landscape-page">
+      <div class="landscape-img">
+        <img src="kagem1-scaled__1_.jpg" alt="Emerald-bearing landscape">
+      </div>
+      <div class="landscape-overlay"></div>
+
+      <div class="landscape-caption">
+        <div class="landscape-title">From the Earth</div>
+        <div class="landscape-text">The emerald-bearing regions share a geological kinship — ancient schists, tectonic pressure, and the slow miracle of chromium.</div>
+      </div>
+    </div>
+
+    <div class="spine"></div>
+
+    <!-- Page 5: The Story -->
+    <div class="page page-right">
+      <div class="page-content">
+        <div class="section-header">The Story</div>
+        <div class="gold-rule"></div>
+
+        <div class="story-headline">The Muzo Standard</div>
+
+        <div class="story-prose">
+          <p><span class="drop-cap">D</span>eep in the western fold of Colombia's Eastern Cordillera, where persistent cloud cover hangs over valleys cut by the R&iacute;o Minero, the earth yields something it has held for thirty million years. The Muzo mining district sits at roughly 800 meters above sea level in Boyac&aacute; — a region of black shale, calcite veins, and hydrothermal geology found nowhere else in comparable form. Here, chromium and vanadium combine at low temperatures within sedimentary host rock to create a color saturation that has defined the standard for green gemstones since the Spanish first carried these stones to Europe in the sixteenth century.</p>
+
+          <p>This 6.24-carat oval is characteristic of the finest Muzo production. The vivid bluish-green — that particular balance of blue secondary hue against a dominant green — indicates chromium-rich formation at depth, where trace elements entered the crystal lattice in precisely the proportions that gemologists recognize as the Colombian signature. Eye-clean clarity at this weight is notable; emeralds are by nature included, and achieving this transparency while maintaining such depth of color speaks to an unusually clean pocket of formation.</p>
+
+          <p>The minor oil treatment continues a practice that predates modern gemology by centuries. In a market shaped by synthetics and heavy treatments, a Colombian emerald of this weight, color, and confirmed origin represents something increasingly difficult to source: the genuine article, formed by the earth and merely finished by human hands.</p>
+        </div>
+
+        <div class="page-num">5</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ─── SPREAD 4: ORIGIN (left) + IN CONTEXT (right) ─── -->
+<div class="spread">
+  <div class="spread-inner">
+
+    <!-- Page 6: Origin -->
+    <div class="page page-left">
+      <div class="page-content">
+        <div class="section-header">Origin</div>
+        <div class="gold-rule"></div>
+
+        <div class="map-container">
+          <svg viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg">
+            <g transform="translate(40, 10)">
+              <path d="M60,40 L100,25 L140,30 L160,50 L150,65 L130,70 L95,80 L70,70 L55,55Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+              <path d="M160,50 L185,40 L200,50 L195,65 L175,70 L150,65Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+              <path d="M20,55 L40,35 L60,40 L55,55 L70,70 L95,80 L100,100 L90,120 L70,125 L50,110 L30,95 L15,75Z" fill="var(--emerald)" stroke="#1B5A3A" stroke-width="0.8"/>
+              <path d="M15,75 L30,95 L50,110 L45,130 L25,135 L10,115 L5,95Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+              <path d="M25,135 L45,130 L50,110 L70,125 L80,150 L75,180 L60,210 L40,215 L25,195 L15,165Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+              <path d="M95,80 L130,70 L150,65 L175,70 L195,65 L210,80 L215,110 L210,150 L195,190 L175,220 L155,250 L130,270 L110,275 L90,265 L75,240 L65,220 L60,210 L75,180 L80,150 L70,125 L90,120 L100,100Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+              <path d="M75,180 L80,150 L100,160 L115,175 L110,200 L90,210 L75,200Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+              <path d="M110,200 L130,195 L140,215 L125,230 L110,225Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+              <path d="M130,260 L145,250 L150,265 L140,275 L130,270Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+              <path d="M60,210 L65,220 L75,240 L90,265 L100,290 L95,320 L85,345 L75,355 L70,340 L65,310 L55,280 L45,250 L40,215Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+              <path d="M25,195 L40,215 L45,250 L55,280 L65,310 L70,340 L75,355 L65,360 L55,340 L45,310 L35,275 L25,240 L18,210Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+              <text x="42" y="95" font-family="Jost, sans-serif" font-size="9" fill="var(--paper)" font-weight="400" letter-spacing="0.08em">Colombia</text>
+              <circle cx="55" cy="78" r="3" fill="var(--gold)"/>
+              <circle cx="55" cy="78" r="3" fill="var(--gold)" opacity="0.6" style="animation: pulse 2.5s ease-in-out infinite;"/>
+              <line x1="58" y1="76" x2="82" y2="62" stroke="var(--gold)" stroke-width="0.5" opacity="0.6"/>
+              <text x="84" y="60" font-family="Jost, sans-serif" font-size="8" fill="var(--gold)" font-weight="400" letter-spacing="0.1em">Muzo</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="map-heading">The Muzo Mining District</div>
+        <div class="map-desc">
+          Situated in the Western Boyac&aacute; province at approximately 800 meters elevation, the Muzo district produces emeralds from calcite veins within Cretaceous black shale — a formation unique among global emerald sources. The hydrothermal fluids that created these deposits were rich in chromium and vanadium, producing crystals with a color saturation found in no other geological setting on earth.
+        </div>
+        <div class="map-coords">5&deg;32&prime;N &nbsp; 74&deg;06&prime;W</div>
+
+        <div class="page-num">6</div>
+      </div>
+    </div>
+
+    <div class="spine"></div>
+
+    <!-- Page 7: In Context -->
+    <div class="page page-right">
+      <div class="page-content">
+        <div class="section-header">In Context</div>
+        <div class="gold-rule"></div>
+
+        <div class="context-heading">On Colombian Emeralds</div>
+
+        <div class="context-prose">
+          <p>Colombian emeralds owe their color primarily to chromium — unlike Zambian or Brazilian material, where vanadium plays a larger role and produces a cooler, more blue-shifted green. This chromium dominance, combined with the hydrothermal sedimentary formation process unique to Colombian deposits, creates a warmer, more saturated green that the global market has long regarded as the benchmark for the species. The natural inclusions within Colombian stones — the <em>jardin</em> — serve as both fingerprint and proof of origin, features that no synthetic process has successfully replicated.</p>
+
+          <p>Within Colombian production, the Muzo and Chivor districts represent two distinct profiles. Chivor stones tend toward a slightly bluer, lighter hue — beautiful, but different in character. Muzo material carries a warmer, more yellow-influenced green at its finest, with the medium-dark tonal range that collectors prize most. This 6.24-carat oval sits firmly in the Muzo tradition: saturated, warm, with that particular luminous depth that distinguishes the district's best production.</p>
+
+          <p>Fine Colombian emeralds above three carats with AGL laboratory confirmation and minor oil treatment occupy the category most resistant to both synthetic competition and downward price pressure. Provenance matters more now than at any point in the past decade — as synthetics grow more sophisticated, laboratory-confirmed natural origin becomes the line that separates investment-grade material from everything else.</p>
+        </div>
+
+        <div class="context-closing">
+          This stone was selected as representative of Colombian emerald at its most characteristic.
+        </div>
+
+        <div class="page-num">7</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ─── SPREAD 5: BACK COVER ─── -->
+<div class="spread">
+  <div class="spread-inner">
+    <div class="page page-left back-cover">
+
+      <div class="back-leaf">
+        <svg width="40" height="50" viewBox="0 0 24 28" fill="none">
+          <path d="M12 2C12 2 4 8 4 16C4 20.4 7.6 24 12 24C16.4 24 20 20.4 20 16C20 8 12 2 12 2Z" stroke="#9A7B2F" stroke-width="0.7" fill="none" opacity="0.6"/>
+          <path d="M12 6V22" stroke="#9A7B2F" stroke-width="0.5" opacity="0.4"/>
+          <path d="M12 10C9.5 12 8 14 7.5 16" stroke="#9A7B2F" stroke-width="0.4" fill="none" opacity="0.35"/>
+          <path d="M12 13C14.5 15 16 17 16.5 18" stroke="#9A7B2F" stroke-width="0.4" fill="none" opacity="0.35"/>
+        </svg>
+      </div>
+
+      <div class="back-rule"></div>
+      <div class="back-jardin">JARDIN</div>
+      <div class="back-brand">ABC GEMS</div>
+      <div class="back-url">abcgems.com</div>
+      <div class="back-closing">Every stone has a story.</div>
+
+    </div>
+    <div class="spine"></div>
+    <div class="page page-right blank-page"></div>
+  </div>
+</div>
+
+
+</div><!-- /track -->
+</div><!-- /viewport -->
+
+<!-- Navigation -->
+<button class="nav-arrow nav-prev" id="prevBtn" aria-label="Previous spread">
+  <svg viewBox="0 0 24 24"><polyline points="15,4 7,12 15,20"/></svg>
+</button>
+<button class="nav-arrow nav-next show" id="nextBtn" aria-label="Next spread">
+  <svg viewBox="0 0 24 24"><polyline points="9,4 17,12 9,20"/></svg>
+</button>
+
+<div class="spread-counter" id="counter">1 / 5</div>
+
+<div class="keyboard-hint" id="hint">
+  <kbd>&larr;</kbd> <kbd>&rarr;</kbd> to navigate
+</div>
+
+<script>
+(function() {
+  var spreads = document.querySelectorAll('.spread');
+  var track = document.getElementById('track');
+  var counter = document.getElementById('counter');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var hint = document.getElementById('hint');
+  var total = spreads.length;
+  var current = 0;
+
+  function goTo(index) {
+    if (index < 0 || index >= total) return;
+    current = index;
+    track.style.transform = 'translateX(-' + (current * 100) + 'vw)';
+    counter.textContent = (current + 1) + ' / ' + total;
+    prevBtn.classList.toggle('show', current > 0);
+    nextBtn.classList.toggle('show', current < total - 1);
+  }
+
+  function goNext() { goTo(current + 1); }
+  function goPrev() { goTo(current - 1); }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goNext(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goPrev(); }
+  });
+
+  prevBtn.addEventListener('click', goPrev);
+  nextBtn.addEventListener('click', goNext);
+
+  // Touch / swipe
+  var touchStartX = 0;
+  document.addEventListener('touchstart', function(e) { touchStartX = e.changedTouches[0].screenX; });
+  document.addEventListener('touchend', function(e) {
+    var dx = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(dx) > 50) { dx < 0 ? goNext() : goPrev(); }
+  });
+
+  // Init
+  prevBtn.classList.remove('show');
+  document.getElementById('viewport').classList.add('loaded');
+
+  // Fade hint
+  setTimeout(function() { hint.style.opacity = '0'; }, 3000);
+  setTimeout(function() { hint.style.display = 'none'; }, 4500);
+})();
+</script>
+
+</body>
+</html>
