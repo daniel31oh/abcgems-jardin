@@ -14,7 +14,7 @@
   --emerald: #2D6A4F;
   --gold: #9A7B2F;
   --ink: #1A1A14;
-  --mist: #6B6558;
+  --mist: #9A9488;
   --bg: #0D1A12;
 
   --font-display: 'Cormorant Garamond', 'Georgia', serif;
@@ -22,7 +22,7 @@
   --font-ui: 'Jost', 'Helvetica Neue', sans-serif;
 
   --pw: 420px;
-  --ph: 594px;
+  --ph: 648px;
 }
 
 html, body {
@@ -76,7 +76,7 @@ body::before {
   border-radius: 3px;
 }
 
-/* ── Pages ── */
+/* ── Page ── */
 .page {
   width: var(--pw);
   height: var(--ph);
@@ -98,14 +98,6 @@ body::before {
   box-shadow: inset 4px 0 12px rgba(0,0,0,0.04);
 }
 
-/* Paper texture */
-.page::after {
-  content: '';
-  position: absolute; inset: 0;
-  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
-  pointer-events: none; z-index: 50;
-}
-
 .spine {
   width: 2px;
   background: linear-gradient(to bottom, rgba(0,0,0,0.06), rgba(0,0,0,0.14) 50%, rgba(0,0,0,0.06));
@@ -120,13 +112,21 @@ body::before {
 }
 .blank-page::after { display: none; }
 
+.page::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 50;
+}
+
 .page-content {
-  padding: 44px 34px 36px;
+  padding: 38px 30px 32px;
   height: 100%;
   display: flex;
   flex-direction: column;
   position: relative;
   z-index: 5;
+  overflow: hidden;
 }
 
 /* ── Navigation ── */
@@ -147,7 +147,7 @@ body::before {
 .nav-prev { left: 20px; }
 .nav-next { right: 20px; }
 
-.spread-counter {
+.page-counter {
   position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
   font-family: var(--font-ui);
   font-size: 10px; font-weight: 300;
@@ -175,290 +175,299 @@ body::before {
   font-size: 9px;
 }
 
-/* ── Shared typographic elements ── */
-.section-header {
+/* ── Shared elements ── */
+.chapter-title {
   font-family: var(--font-ui);
-  font-size: 9px;
+  font-size: 8.5px;
   font-weight: 500;
   letter-spacing: 0.32em;
   text-transform: uppercase;
   color: var(--forest);
-  margin-bottom: 12px;
+  text-align: center;
+  margin-bottom: 10px;
 }
 
 .gold-rule {
   width: 100%;
   height: 1px;
   background: var(--gold);
-  margin-bottom: 22px;
-  opacity: 0.6;
+  margin-bottom: 16px;
+  opacity: 0.5;
 }
 
-.page-num {
+.gold-rule-center {
+  height: 1px;
+  background: var(--gold);
+  opacity: 0.5;
+  margin: 0 auto;
+}
+
+.running-header {
   position: absolute;
-  bottom: 22px;
+  top: 16px;
+  left: 0; right: 0;
+  text-align: center;
   font-family: var(--font-ui);
-  font-size: 8px;
+  font-size: 6.5px;
+  font-weight: 300;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--mist);
+  z-index: 10;
+}
+
+.page-num-bottom {
+  position: absolute;
+  bottom: 16px;
+  font-family: var(--font-ui);
+  font-size: 7.5px;
   font-weight: 300;
   letter-spacing: 0.1em;
   color: var(--mist);
   z-index: 10;
 }
-.page-left .page-num { left: 30px; }
-.page-right .page-num { right: 30px; }
+.page-left .page-num-bottom { left: 28px; }
+.page-right .page-num-bottom { right: 28px; }
+
+/* Two-column prose */
+.two-col {
+  column-count: 2;
+  column-gap: 20px;
+  font-family: var(--font-body);
+  font-size: 9.5px;
+  line-height: 1.62;
+  color: var(--ink);
+  text-align: justify;
+  hyphens: auto;
+}
+
+.two-col p {
+  margin-bottom: 7px;
+}
+
+.two-col .sub-heading {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 10px;
+  color: var(--forest);
+  margin-bottom: 3px;
+  margin-top: 6px;
+  break-after: avoid;
+}
+
+.two-col .sub-heading:first-child {
+  margin-top: 0;
+}
+
+/* Full-width images */
+.full-img {
+  width: calc(100% + 60px);
+  margin-left: -30px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.full-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.img-caption {
+  font-family: var(--font-ui);
+  font-size: 7px;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  color: var(--mist);
+  font-style: italic;
+  margin-top: 6px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+/* Pull quote */
+.pull-quote {
+  padding: 10px 0 0;
+  border-top: 1px solid rgba(154,123,47,0.25);
+  margin-top: auto;
+  text-align: center;
+}
+
+.pull-quote-text {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--forest);
+  letter-spacing: 0.01em;
+  margin-bottom: 4px;
+}
+
+.pull-quote-attr {
+  font-family: var(--font-ui);
+  font-size: 7px;
+  font-weight: 300;
+  letter-spacing: 0.15em;
+  color: var(--mist);
+}
 
 /* ════════════════════════════════════════
    COVER
    ════════════════════════════════════════ */
 .cover-page {
   background: #FFFFFF;
-  border-color: rgba(200,200,200,0.3);
+  box-shadow: none !important;
+  border: none;
 }
+.cover-page::after { display: none; }
 
 .cover-content {
   height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 40px 34px 28px;
+  padding: 24px 30px 20px;
   position: relative;
   z-index: 5;
 }
 
-.gemstone-container {
-  margin-bottom: 32px;
-  width: 200px;
-  height: 260px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.cover-img {
+  width: 70%;
+  margin-bottom: 20px;
 }
 
-.gemstone {
-  width: 200px;
-  height: 260px;
-  position: relative;
-}
-
-.gemstone img {
+.cover-img img {
   width: 100%;
-  height: 100%;
-  object-fit: contain;
+  height: auto;
   display: block;
+  box-shadow: none;
+  border: none;
+  filter: none;
+  background: transparent;
 }
 
-.cover-title {
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 300;
-  color: var(--ink);
-  letter-spacing: 0.08em;
-  margin-bottom: 6px;
-  text-align: center;
-}
-
-.cover-subtitle {
-  font-family: var(--font-ui);
-  font-size: 8px;
-  font-weight: 300;
-  letter-spacing: 0.28em;
-  color: #888078;
-  text-align: center;
-}
-
-.cover-mark {
-  position: absolute;
-  bottom: 24px;
-  right: 28px;
+.cover-details {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
 }
 
-.cover-mark-leaf { opacity: 0.4; }
-
-.cover-mark-text {
-  font-family: var(--font-ui);
-  font-size: 6.5px;
+.cover-weight {
+  font-family: var(--font-display);
+  font-size: 22px;
   font-weight: 300;
-  letter-spacing: 0.28em;
-  color: var(--mist);
-  opacity: 0.5;
-}
-
-/* ════════════════════════════════════════
-   THE PORTRAIT (specs)
-   ════════════════════════════════════════ */
-.spec-table {
-  width: 100%;
-  margin-bottom: 18px;
-}
-
-.spec-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 6px 0;
-  border-bottom: 1px solid rgba(107,101,88,0.1);
-}
-
-.spec-label {
-  font-family: var(--font-ui);
-  font-size: 7px;
-  font-weight: 400;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--mist);
-  flex-shrink: 0;
-}
-
-.spec-value {
-  font-family: var(--font-body);
-  font-size: 12px;
-  color: var(--ink);
-  text-align: right;
-}
-
-.cert-block {
-  padding-top: 14px;
-  margin-top: 4px;
-}
-
-.cert-label {
-  font-family: var(--font-ui);
-  font-size: 7px;
-  font-weight: 500;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
+  letter-spacing: 0.2em;
   color: var(--forest);
-  margin-bottom: 8px;
+  text-indent: 0.2em;
 }
 
-.cert-institution {
-  font-family: var(--font-body);
-  font-style: italic;
-  font-size: 12px;
-  color: var(--ink);
-  margin-bottom: 3px;
-}
-
-.cert-report {
+.cover-stone-name {
   font-family: var(--font-ui);
   font-size: 9px;
   font-weight: 300;
-  color: var(--mist);
-  margin-bottom: 6px;
+  letter-spacing: 0.35em;
+  color: var(--gold);
+  text-transform: uppercase;
+  text-indent: 0.35em;
 }
 
-.cert-origin-confirmed {
+.cover-origin {
   font-family: var(--font-ui);
-  font-size: 9px;
-  font-weight: 400;
-  color: var(--emerald);
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.checkmark {
-  display: inline-flex;
-  width: 13px; height: 13px;
-  border-radius: 50%;
-  background: var(--emerald);
-  align-items: center;
-  justify-content: center;
-}
-.checkmark svg {
-  width: 7px; height: 7px;
-  stroke: white;
-  stroke-width: 2.5;
-  fill: none;
-}
-
-.treatment-note {
-  margin-top: auto;
-  font-family: var(--font-body);
-  font-style: italic;
-  font-size: 9.5px;
-  line-height: 1.55;
+  font-size: 8px;
+  font-weight: 300;
+  letter-spacing: 0.15em;
   color: var(--mist);
-  border-top: 1px solid rgba(107,101,88,0.12);
-  padding-top: 12px;
+}
+
+.cover-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.cover-footer-brand {
+  font-family: var(--font-ui);
+  font-size: 7px;
+  font-weight: 300;
+  letter-spacing: 0.25em;
+  color: var(--mist);
+  text-indent: 0.25em;
 }
 
 /* ════════════════════════════════════════
    CERTIFICATION
    ════════════════════════════════════════ */
-.cert-document {
-  flex: 1;
-  border: 1px solid rgba(154,123,47,0.3);
+.cert-box {
+  border: 1px solid var(--forest);
   border-radius: 2px;
-  padding: 22px 20px;
+  padding: 18px 16px;
+  background: var(--paper);
   display: flex;
   flex-direction: column;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
-.cert-doc-header {
+.cert-header {
   text-align: center;
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid rgba(107,101,88,0.15);
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(154,123,47,0.4);
 }
 
-.cert-doc-institution {
+.cert-inst {
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--forest);
-  letter-spacing: 0.04em;
-  margin-bottom: 3px;
+  letter-spacing: 0.03em;
+  margin-bottom: 2px;
 }
 
-.cert-doc-subtitle {
-  font-family: var(--font-ui);
-  font-size: 7px;
-  font-weight: 400;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
+.cert-sub {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 10px;
   color: var(--mist);
 }
 
-.cert-doc-row {
+.cert-row {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: 4.5px 0;
+  padding: 3.5px 0;
   border-bottom: 1px solid rgba(107,101,88,0.06);
 }
 
-.cert-doc-label {
+.cert-label {
   font-family: var(--font-ui);
-  font-size: 7px;
+  font-size: 6.5px;
   font-weight: 400;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--mist);
 }
 
-.cert-doc-value {
+.cert-value {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 10px;
   color: var(--ink);
 }
 
-.origin-stamp {
+.origin-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-top: 10px;
-  padding: 4px 10px;
+  margin-top: 8px;
+  padding: 3px 10px;
   border: 1.5px solid var(--emerald);
   border-radius: 2px;
   font-family: var(--font-ui);
-  font-size: 7px;
+  font-size: 6.5px;
   font-weight: 500;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -466,196 +475,12 @@ body::before {
   align-self: center;
 }
 
-.cert-doc-footer {
-  margin-top: auto;
-  padding-top: 10px;
-  font-family: var(--font-body);
-  font-style: italic;
-  font-size: 8.5px;
-  line-height: 1.5;
-  color: var(--mist);
-  text-align: center;
-  border-top: 1px solid rgba(107,101,88,0.1);
-}
-
-.cert-bottom-note {
-  font-family: var(--font-body);
-  font-style: italic;
-  font-size: 9px;
-  line-height: 1.55;
-  color: var(--mist);
-}
-
-/* ════════════════════════════════════════
-   THE LANDSCAPE (full bleed)
-   ════════════════════════════════════════ */
-.landscape-page {
-  background: #111;
-}
-.landscape-page::after { display: none; }
-
-.landscape-img {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-}
-
-.landscape-img img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.landscape-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.65) 100%);
-}
-
-.landscape-caption {
-  position: absolute;
-  bottom: 28px;
-  left: 28px;
-  right: 28px;
-  z-index: 5;
-}
-
-.landscape-title {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 24px;
-  font-weight: 300;
-  color: var(--paper);
-  margin-bottom: 6px;
-  letter-spacing: 0.02em;
-}
-
-.landscape-text {
+.cert-footer-text {
+  margin-top: 8px;
   font-family: var(--font-ui);
-  font-size: 8px;
-  font-weight: 300;
-  line-height: 1.6;
+  font-size: 6.5px;
   letter-spacing: 0.06em;
-  color: rgba(242,237,228,0.7);
-  max-width: 300px;
-}
-
-/* ════════════════════════════════════════
-   THE STORY
-   ════════════════════════════════════════ */
-.story-headline {
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 400;
-  color: var(--forest);
-  line-height: 1.15;
-  margin-bottom: 16px;
-  letter-spacing: 0.01em;
-}
-
-.story-prose {
-  font-family: var(--font-body);
-  font-size: 10.5px;
-  line-height: 1.68;
-  color: var(--ink);
-  text-align: justify;
-  hyphens: auto;
-}
-
-.story-prose p {
-  margin-bottom: 8px;
-}
-
-.drop-cap {
-  float: left;
-  font-family: var(--font-display);
-  font-size: 46px;
-  font-weight: 400;
-  line-height: 0.78;
-  color: var(--forest);
-  margin-right: 5px;
-  margin-top: 4px;
-  padding-right: 2px;
-}
-
-/* ════════════════════════════════════════
-   ORIGIN MAP
-   ════════════════════════════════════════ */
-.map-container {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: -5px 0 8px;
-}
-
-.map-container svg {
-  width: 100%;
-  max-height: 260px;
-}
-
-.map-heading {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 400;
-  color: var(--forest);
-  margin-bottom: 6px;
-}
-
-.map-desc {
-  font-family: var(--font-body);
-  font-size: 10px;
-  line-height: 1.6;
-  color: var(--ink);
-  margin-bottom: 10px;
-}
-
-.map-coords {
-  font-family: var(--font-ui);
-  font-size: 7.5px;
-  font-weight: 300;
-  letter-spacing: 0.2em;
   color: var(--mist);
-}
-
-@keyframes pulse {
-  0%, 100% { r: 3; opacity: 1; }
-  50% { r: 6; opacity: 0.4; }
-}
-
-/* ════════════════════════════════════════
-   IN CONTEXT
-   ════════════════════════════════════════ */
-.context-heading {
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 400;
-  color: var(--forest);
-  margin-bottom: 12px;
-}
-
-.context-prose {
-  font-family: var(--font-body);
-  font-size: 10px;
-  line-height: 1.65;
-  color: var(--ink);
-}
-
-.context-prose p {
-  margin-bottom: 8px;
-}
-
-.context-closing {
-  margin-top: auto;
-  font-family: var(--font-body);
-  font-style: italic;
-  font-size: 9.5px;
-  line-height: 1.55;
-  color: var(--mist);
-  border-top: 1px solid rgba(107,101,88,0.12);
-  padding-top: 10px;
   text-align: center;
 }
 
@@ -664,6 +489,8 @@ body::before {
    ════════════════════════════════════════ */
 .back-cover {
   background: var(--forest);
+  box-shadow: none !important;
+  border: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -673,69 +500,59 @@ body::before {
 }
 .back-cover::after { display: none; }
 
-.back-leaf {
-  margin-bottom: 28px;
-  opacity: 0.6;
-}
+.back-leaf { margin-bottom: 16px; opacity: 0.6; }
 
 .back-jardin {
   font-family: var(--font-display);
-  font-size: 36px;
+  font-size: 28px;
   font-weight: 300;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.4em;
   color: var(--paper);
-  text-indent: 0.3em;
-  margin-bottom: 14px;
-  opacity: 0.85;
-}
-
-.back-rule {
-  width: 48px;
-  height: 1px;
-  background: var(--gold);
-  margin-bottom: 18px;
-  opacity: 0.5;
+  text-indent: 0.4em;
+  margin-bottom: 10px;
 }
 
 .back-brand {
   font-family: var(--font-ui);
-  font-size: 7px;
-  font-weight: 400;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
+  font-size: 8px;
+  letter-spacing: 0.3em;
   color: var(--gold);
-  opacity: 0.6;
-  margin-bottom: 6px;
-  text-indent: 0.28em;
+  text-indent: 0.3em;
+  margin-bottom: 4px;
 }
 
 .back-url {
   font-family: var(--font-ui);
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 300;
-  letter-spacing: 0.14em;
-  color: rgba(242,237,228,0.45);
-  margin-bottom: 24px;
+  letter-spacing: 0.1em;
+  color: var(--mist);
+  margin-bottom: 20px;
 }
 
 .back-closing {
+  position: absolute;
+  bottom: 22px;
   font-family: var(--font-body);
   font-style: italic;
-  font-size: 10px;
-  color: rgba(242,237,228,0.4);
-  letter-spacing: 0.02em;
+  font-size: 9px;
+  color: var(--paper);
+  opacity: 0.55;
+}
+
+/* ── SVG Map ── */
+@keyframes pulse {
+  0%, 100% { r: 3; opacity: 1; }
+  50% { r: 6; opacity: 0.4; }
 }
 
 /* ── Responsive ── */
-@media (max-height: 700px) {
-  :root { --pw: 340px; --ph: 480px; }
-  .story-headline { font-size: 22px; }
-  .story-prose { font-size: 9.5px; }
-  .gemstone-container { width: 160px; height: 210px; }
-  .gemstone { width: 160px; height: 210px; }
+@media (max-height: 720px) {
+  :root { --pw: 360px; --ph: 555px; }
+  .two-col { font-size: 8.5px; }
 }
 @media (min-height: 900px) {
-  :root { --pw: 460px; --ph: 650px; }
+  :root { --pw: 460px; --ph: 710px; }
 }
 
 </style>
@@ -746,7 +563,7 @@ body::before {
 <div id="track">
 
 
-<!-- ─── SPREAD 1: COVER (single page) ─── -->
+<!-- ═══ SPREAD 1: COVER ═══ -->
 <div class="spread">
   <div class="spread-inner">
     <div class="page page-left blank-page"></div>
@@ -754,23 +571,22 @@ body::before {
     <div class="page page-right cover-page">
       <div class="cover-content">
 
-        <div class="gemstone-container">
-          <div class="gemstone">
-            <img src="emerald-hero.png" alt="6.24 ct Colombian Emerald">
-          </div>
+        <div class="cover-img">
+          <img src="./emerald-hero.png" alt="6.24 ct Colombian Emerald">
         </div>
 
-        <div class="cover-title">Colombian Emerald &nbsp;&middot;&nbsp; 6.24 ct</div>
-        <div class="cover-subtitle">Muzo Region &nbsp;&middot;&nbsp; AGL Certified</div>
+        <div class="gold-rule-center" style="width:40%; margin-bottom:14px;"></div>
 
-        <div class="cover-mark">
-          <div class="cover-mark-leaf">
-            <svg width="16" height="20" viewBox="0 0 24 28" fill="none">
-              <path d="M12 2C12 2 4 8 4 16C4 20.4 7.6 24 12 24C16.4 24 20 20.4 20 16C20 8 12 2 12 2Z" stroke="#9A7B2F" stroke-width="0.8" fill="none" opacity="0.6"/>
-              <path d="M12 6V22" stroke="#9A7B2F" stroke-width="0.5" opacity="0.4"/>
-            </svg>
-          </div>
-          <div class="cover-mark-text">JARDIN</div>
+        <div class="cover-details">
+          <div class="cover-weight">6.24 ct</div>
+          <div class="cover-stone-name">Colombian Emerald</div>
+          <div class="cover-origin">Muzo Region &nbsp;&middot;&nbsp; AGL Certified</div>
+        </div>
+
+        <div style="width:40%; margin-top:16px;" class="gold-rule-center"></div>
+
+        <div class="cover-footer">
+          <div class="cover-footer-brand">JARDIN &nbsp;&middot;&nbsp; ABC GEMS</div>
         </div>
 
       </div>
@@ -779,288 +595,368 @@ body::before {
 </div>
 
 
-<!-- ─── SPREAD 2: PORTRAIT (left) + CERTIFICATION (right) ─── -->
+<!-- ═══ SPREAD 2: INTRODUCTION + HISTORY ═══ -->
 <div class="spread">
   <div class="spread-inner">
 
-    <!-- Page 2: The Portrait -->
+    <!-- Page 2: Introduction -->
     <div class="page page-left">
+      <div class="running-header">6.24 CT &nbsp;&middot;&nbsp; Colombian Emerald</div>
       <div class="page-content">
-        <div class="section-header">The Portrait</div>
+
+        <div class="full-img" style="height:38%; margin-bottom:10px; margin-top:-6px;">
+          <img src="./kagem1-scaled__1_.jpg" alt="Emerald terrain">
+        </div>
+
+        <div class="chapter-title">Introduction</div>
         <div class="gold-rule"></div>
 
-        <div class="spec-table">
-          <div class="spec-row">
-            <span class="spec-label">Weight</span>
-            <span class="spec-value">6.24 carats</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-label">Dimensions</span>
-            <span class="spec-value">11.2 &times; 9.1 &times; 6.8 mm</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-label">Shape</span>
-            <span class="spec-value">Oval brilliant</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-label">Color</span>
-            <span class="spec-value">Vivid bluish-green</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-label">Tone</span>
-            <span class="spec-value">Medium-dark</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-label">Clarity</span>
-            <span class="spec-value">Eye clean</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-label">Treatment</span>
-            <span class="spec-value">Minor oil (industry standard)</span>
-          </div>
-          <div class="spec-row">
-            <span class="spec-label">Origin</span>
-            <span class="spec-value">Muzo Region, Colombia</span>
-          </div>
+        <div class="two-col" style="flex:1;">
+          <p>This document is a provenance record — one that goes beyond the laboratory report. It is written for the jeweller and the collector rather than the professional trader. Unlike a laboratory report, whose language is precise and technical, this profile presents the full story of a single stone: its geological origins, its history, its individual character. It is intended to accompany this emerald as a permanent record of what it is, where it came from, and why it matters.</p>
+
+          <p>The careful examination of this stone's microscopic features, chemical composition, and optical properties revealed a gemstone of notable character. The vivid bluish-green color, the confirmed Colombian origin, the eye-clean transparency at over six carats — each quality is the result of rare geological coincidence. Taken together, they describe a stone that occupies the highest tier of natural emerald production.</p>
+
+          <p>We intend to share with you the story that this gemstone tells of its very individual history and personality. It is a story that began thirty million years ago, deep in the rock of the Andes.</p>
         </div>
 
-        <div class="cert-block">
-          <div class="gold-rule" style="margin-bottom:12px;"></div>
-          <div class="cert-label">Certification</div>
-          <div class="cert-institution">American Gemological Laboratories</div>
-          <div class="cert-report">Report No. US1093847</div>
-          <div class="cert-origin-confirmed">
-            <span class="checkmark"><svg viewBox="0 0 10 10"><polyline points="2,5.5 4.5,8 8,3"/></svg></span>
-            Origin confirmed: Colombia
-          </div>
-        </div>
-
-        <div class="treatment-note">
-          Minor oil treatment is the centuries-old industry standard for emeralds and does not diminish the stone's natural character or value.
-        </div>
-
-        <div class="page-num">2</div>
       </div>
+      <div class="page-num-bottom">2</div>
     </div>
 
     <div class="spine"></div>
 
-    <!-- Page 3: Certification -->
+
+    <!-- Page 3: History & Symbolism -->
     <div class="page page-right">
-      <div class="page-content">
-        <div class="section-header">Certification</div>
-        <div class="gold-rule"></div>
+    <div class="running-header">6.24 CT &nbsp;&middot;&nbsp; Colombian Emerald</div>
+    <div class="page-content">
 
-        <div class="cert-document">
-          <div class="cert-doc-header">
-            <div class="cert-doc-institution">American Gemological Laboratories</div>
-            <div class="cert-doc-subtitle">Colored Stone Report</div>
-          </div>
+      <div class="chapter-title">History &amp; Symbolism of Emerald</div>
+      <div class="gold-rule"></div>
 
-          <div class="cert-doc-row">
-            <span class="cert-doc-label">Certificate No.</span>
-            <span class="cert-doc-value">US1093847</span>
-          </div>
-          <div class="cert-doc-row">
-            <span class="cert-doc-label">Description</span>
-            <span class="cert-doc-value">Natural Emerald</span>
-          </div>
-          <div class="cert-doc-row">
-            <span class="cert-doc-label">Weight</span>
-            <span class="cert-doc-value">6.24 carats</span>
-          </div>
-          <div class="cert-doc-row">
-            <span class="cert-doc-label">Measurements</span>
-            <span class="cert-doc-value">11.2 &times; 9.1 &times; 6.8 mm</span>
-          </div>
-          <div class="cert-doc-row">
-            <span class="cert-doc-label">Shape / Cut</span>
-            <span class="cert-doc-value">Oval Brilliant</span>
-          </div>
-          <div class="cert-doc-row">
-            <span class="cert-doc-label">Color</span>
-            <span class="cert-doc-value">Vivid Bluish-Green</span>
-          </div>
-          <div class="cert-doc-row">
-            <span class="cert-doc-label">Transparency</span>
-            <span class="cert-doc-value">Transparent</span>
-          </div>
-          <div class="cert-doc-row">
-            <span class="cert-doc-label">Clarity</span>
-            <span class="cert-doc-value">Eye Clean</span>
-          </div>
-          <div class="cert-doc-row">
-            <span class="cert-doc-label">Geographic Origin</span>
-            <span class="cert-doc-value">Colombia</span>
-          </div>
-          <div class="cert-doc-row">
-            <span class="cert-doc-label">Treatment</span>
-            <span class="cert-doc-value">Minor clarity enhancement (oil/resin)</span>
-          </div>
+      <div class="two-col" style="flex:1;">
+        <p>The word emerald descends from the Latin <em>smaragdus</em>, itself borrowed from the ancient Greek <em>smaragdos</em>, meaning simply "green stone." That the most coveted of all coloured gemstones should carry a name so plain speaks to the directness of its appeal — emerald has needed no embellishment beyond its own colour to command human attention for at least four thousand years.</p>
 
-          <div style="text-align:center; margin-top: 10px;">
-            <span class="origin-stamp">
-              <svg width="9" height="9" viewBox="0 0 10 10" fill="none"><polyline points="2,5.5 4.5,8 8,3" stroke="currentColor" stroke-width="1.5"/></svg>
-              Origin Confirmed
-            </span>
-          </div>
+        <p>Among the earliest recorded references appears in <em>The Instruction of Ptah-Hotep</em>, an Egyptian text dating to approximately 2400 BC: "Wise words are rarer than emeralds, yet they are found among the slave girls at the millstones." In ancient Egypt, the colour green represented youth, life, and rebirth. Emeralds were buried with pharaohs as symbols of eternal spring. Cleopatra's mines at Mons Smaragdus, near the Red Sea, were among the first organized emerald operations in recorded history.</p>
 
-          <div class="cert-doc-footer">
-            The above conclusions are based on standard gemological examination.
-          </div>
-        </div>
+        <p>Through Rome and the Middle Ages, emeralds were attributed curative properties — an aide to childbirth, a deterrent to demons, a stone believed to hold the power of prophecy. Pliny the Elder wrote that gem cutters kept emeralds nearby to rest their eyes, so restorative was the green.</p>
 
-        <div class="cert-bottom-note">
-          Original laboratory report accompanies this stone.
-        </div>
+        <p>The great Mughal emperors inscribed emeralds with prayers and wore them as talismans of power and divine favour. Colombian stones, carried by the Spanish to the courts of Asia, became the diplomatic currency of empires. The 217-carat Mogul Mughal Emerald, inscribed with Islamic prayers and floral motifs, remains one of the most celebrated gemstones in history.</p>
 
-        <div class="page-num">3</div>
+        <p>In pre-Columbian South America, the native Muzo Indians believed the emerald belt was formed from the tears of the first man and woman. Colombian emeralds were traded from Peru to Mexico long before the Spanish arrived. To hold a Colombian emerald is to participate in something that precedes every border drawn on a modern map.</p>
       </div>
+
+      <div class="pull-quote">
+        <div class="pull-quote-text">&ldquo;Wise words are rarer than emeralds.&rdquo;</div>
+        <div class="pull-quote-attr">&mdash; Egyptian text, c. 2400 BC</div>
+      </div>
+
+    </div>
+    <div class="page-num-bottom">3</div>
     </div>
 
   </div>
 </div>
 
 
-<!-- ─── SPREAD 3: FROM THE EARTH (left) + THE STORY (right) ─── -->
+<!-- ═══ SPREAD 3: DESCRIPTION + ORIGIN ═══ -->
 <div class="spread">
   <div class="spread-inner">
 
-    <!-- Page 4: The Landscape -->
-    <div class="page page-left landscape-page">
-      <div class="landscape-img">
-        <img src="kagem1-scaled__1_.jpg" alt="Emerald-bearing landscape">
-      </div>
-      <div class="landscape-overlay"></div>
-
-      <div class="landscape-caption">
-        <div class="landscape-title">From the Earth</div>
-        <div class="landscape-text">The emerald-bearing regions share a geological kinship — ancient schists, tectonic pressure, and the slow miracle of chromium.</div>
-      </div>
-    </div>
-
-    <div class="spine"></div>
-
-    <!-- Page 5: The Story -->
-    <div class="page page-right">
-      <div class="page-content">
-        <div class="section-header">The Story</div>
-        <div class="gold-rule"></div>
-
-        <div class="story-headline">The Muzo Standard</div>
-
-        <div class="story-prose">
-          <p><span class="drop-cap">D</span>eep in the western fold of Colombia's Eastern Cordillera, where persistent cloud cover hangs over valleys cut by the R&iacute;o Minero, the earth yields something it has held for thirty million years. The Muzo mining district sits at roughly 800 meters above sea level in Boyac&aacute; — a region of black shale, calcite veins, and hydrothermal geology found nowhere else in comparable form. Here, chromium and vanadium combine at low temperatures within sedimentary host rock to create a color saturation that has defined the standard for green gemstones since the Spanish first carried these stones to Europe in the sixteenth century.</p>
-
-          <p>This 6.24-carat oval is characteristic of the finest Muzo production. The vivid bluish-green — that particular balance of blue secondary hue against a dominant green — indicates chromium-rich formation at depth, where trace elements entered the crystal lattice in precisely the proportions that gemologists recognize as the Colombian signature. Eye-clean clarity at this weight is notable; emeralds are by nature included, and achieving this transparency while maintaining such depth of color speaks to an unusually clean pocket of formation.</p>
-
-          <p>The minor oil treatment continues a practice that predates modern gemology by centuries. In a market shaped by synthetics and heavy treatments, a Colombian emerald of this weight, color, and confirmed origin represents something increasingly difficult to source: the genuine article, formed by the earth and merely finished by human hands.</p>
-        </div>
-
-        <div class="page-num">5</div>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-
-<!-- ─── SPREAD 4: ORIGIN (left) + IN CONTEXT (right) ─── -->
-<div class="spread">
-  <div class="spread-inner">
-
-    <!-- Page 6: Origin -->
+    <!-- Page 4: Description -->
     <div class="page page-left">
-      <div class="page-content">
-        <div class="section-header">Origin</div>
-        <div class="gold-rule"></div>
+    <div class="running-header">6.24 CT &nbsp;&middot;&nbsp; Colombian Emerald</div>
+    <div class="page-content">
 
-        <div class="map-container">
-          <svg viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg">
-            <g transform="translate(40, 10)">
-              <path d="M60,40 L100,25 L140,30 L160,50 L150,65 L130,70 L95,80 L70,70 L55,55Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
-              <path d="M160,50 L185,40 L200,50 L195,65 L175,70 L150,65Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
-              <path d="M20,55 L40,35 L60,40 L55,55 L70,70 L95,80 L100,100 L90,120 L70,125 L50,110 L30,95 L15,75Z" fill="var(--emerald)" stroke="#1B5A3A" stroke-width="0.8"/>
-              <path d="M15,75 L30,95 L50,110 L45,130 L25,135 L10,115 L5,95Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
-              <path d="M25,135 L45,130 L50,110 L70,125 L80,150 L75,180 L60,210 L40,215 L25,195 L15,165Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
-              <path d="M95,80 L130,70 L150,65 L175,70 L195,65 L210,80 L215,110 L210,150 L195,190 L175,220 L155,250 L130,270 L110,275 L90,265 L75,240 L65,220 L60,210 L75,180 L80,150 L70,125 L90,120 L100,100Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
-              <path d="M75,180 L80,150 L100,160 L115,175 L110,200 L90,210 L75,200Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
-              <path d="M110,200 L130,195 L140,215 L125,230 L110,225Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
-              <path d="M130,260 L145,250 L150,265 L140,275 L130,270Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
-              <path d="M60,210 L65,220 L75,240 L90,265 L100,290 L95,320 L85,345 L75,355 L70,340 L65,310 L55,280 L45,250 L40,215Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
-              <path d="M25,195 L40,215 L45,250 L55,280 L65,310 L70,340 L75,355 L65,360 L55,340 L45,310 L35,275 L25,240 L18,210Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
-              <text x="42" y="95" font-family="Jost, sans-serif" font-size="9" fill="var(--paper)" font-weight="400" letter-spacing="0.08em">Colombia</text>
-              <circle cx="55" cy="78" r="3" fill="var(--gold)"/>
-              <circle cx="55" cy="78" r="3" fill="var(--gold)" opacity="0.6" style="animation: pulse 2.5s ease-in-out infinite;"/>
-              <line x1="58" y1="76" x2="82" y2="62" stroke="var(--gold)" stroke-width="0.5" opacity="0.6"/>
-              <text x="84" y="60" font-family="Jost, sans-serif" font-size="8" fill="var(--gold)" font-weight="400" letter-spacing="0.1em">Muzo</text>
-            </g>
-          </svg>
-        </div>
+      <div class="chapter-title">Description</div>
+      <div class="gold-rule"></div>
 
-        <div class="map-heading">The Muzo Mining District</div>
-        <div class="map-desc">
-          Situated in the Western Boyac&aacute; province at approximately 800 meters elevation, the Muzo district produces emeralds from calcite veins within Cretaceous black shale — a formation unique among global emerald sources. The hydrothermal fluids that created these deposits were rich in chromium and vanadium, producing crystals with a color saturation found in no other geological setting on earth.
-        </div>
-        <div class="map-coords">5&deg;32&prime;N &nbsp; 74&deg;06&prime;W</div>
+      <div class="two-col" style="flex:1;">
+        <div class="sub-heading">Weight &amp; Rarity</div>
+        <p>At 6.24 carats, this stone belongs to a statistical minority. The beryl crystal requires beryllium — one of the rarest elements in the earth's crust — and the emerald variety additionally requires chromium, which geological processes almost always separate from beryllium. The formation of any emerald is improbable. That a crystal should grow large enough and clean enough to yield a finished stone above six carats, after the 50% or greater weight loss typical in cutting, represents a genuinely rare event.</p>
 
-        <div class="page-num">6</div>
+        <div class="sub-heading">Shape &amp; Cut</div>
+        <p>The oval brilliant maximises colour expression while preserving carat weight. The cutter balanced light return against the stone's natural pleochroism — emeralds show different colour from different crystal directions, and the orientation of the cut was chosen to present the most desirable hue face-up. The proportions suggest a cutter who understood the stone and prioritised beauty over salvage.</p>
+
+        <div class="sub-heading">Colour</div>
+        <p>Vivid bluish-green — the colour grade that represents the peak of the emerald colour scale. In Colombian material, this expression results from chromium ions replacing aluminium in the beryl crystal lattice. The concentration of chromium in this stone produces a saturation characteristic of the finest Muzo production: deep, warm, and luminous without crossing into darkness.</p>
+
+        <div class="sub-heading">Transparency &amp; Clarity</div>
+        <p>Eye-clean clarity in an emerald above six carats is genuinely notable. Clarity standards for emerald differ fundamentally from diamond — inclusions are expected, natural, and welcomed by gemologists as authentication of natural origin. That this stone achieves eye-clean status speaks to an unusually favourable pocket of formation.</p>
+
+        <div class="sub-heading">Identity &amp; Authenticity</div>
+        <p>Synthetic emeralds have existed since the 1920s, with chemical properties nearly identical to natural material. What synthetics lack is rarity — their supply is unlimited, which eliminates their value as gemstones. This stone has been confirmed as natural beryl of Colombian origin by the American Gemological Laboratories.</p>
       </div>
+
+    </div>
+    <div class="page-num-bottom">4</div>
     </div>
 
     <div class="spine"></div>
 
-    <!-- Page 7: In Context -->
+    <!-- Page 5: Origin -->
     <div class="page page-right">
-      <div class="page-content">
-        <div class="section-header">In Context</div>
-        <div class="gold-rule"></div>
+    <div class="running-header">6.24 CT &nbsp;&middot;&nbsp; Colombian Emerald</div>
+    <div class="page-content">
 
-        <div class="context-heading">On Colombian Emeralds</div>
+      <div class="chapter-title">Origin</div>
+      <div class="gold-rule"></div>
 
-        <div class="context-prose">
-          <p>Colombian emeralds owe their color primarily to chromium — unlike Zambian or Brazilian material, where vanadium plays a larger role and produces a cooler, more blue-shifted green. This chromium dominance, combined with the hydrothermal sedimentary formation process unique to Colombian deposits, creates a warmer, more saturated green that the global market has long regarded as the benchmark for the species. The natural inclusions within Colombian stones — the <em>jardin</em> — serve as both fingerprint and proof of origin, features that no synthetic process has successfully replicated.</p>
-
-          <p>Within Colombian production, the Muzo and Chivor districts represent two distinct profiles. Chivor stones tend toward a slightly bluer, lighter hue — beautiful, but different in character. Muzo material carries a warmer, more yellow-influenced green at its finest, with the medium-dark tonal range that collectors prize most. This 6.24-carat oval sits firmly in the Muzo tradition: saturated, warm, with that particular luminous depth that distinguishes the district's best production.</p>
-
-          <p>Fine Colombian emeralds above three carats with AGL laboratory confirmation and minor oil treatment occupy the category most resistant to both synthetic competition and downward price pressure. Provenance matters more now than at any point in the past decade — as synthetics grow more sophisticated, laboratory-confirmed natural origin becomes the line that separates investment-grade material from everything else.</p>
-        </div>
-
-        <div class="context-closing">
-          This stone was selected as representative of Colombian emerald at its most characteristic.
-        </div>
-
-        <div class="page-num">7</div>
+      <div class="full-img" style="height:32%; margin-bottom:0;">
+        <img src="./kagem1-scaled__1_.jpg" alt="Emerald terrain" style="filter: contrast(1.1) brightness(0.88);">
       </div>
-    </div>
+      <div class="img-caption">Emerald-producing terrain. Colombian and African deposits share ancient geological kinship.</div>
 
-  </div>
-</div>
+      <div class="two-col" style="flex:1;">
+        <div class="sub-heading">History of the Colombian Mines</div>
+        <p>The Chibcha Indians worked the emerald deposits of what is now Colombia for centuries before Spanish arrival. The conquistadors initially searched Mexico and Peru before discovering Chivor in 1537. The Muzo Indians protected their mine's location for twenty years before revealing it under pressure. The Emerald Belt runs through the Cordillera Oriental at 600 to 1,200 metres above sea level — a narrow band of extraordinary geological potential.</p>
 
+        <div class="sub-heading">The Muzo District</div>
+        <p>Muzo emeralds are known for a warm, velvety saturation distinct from the cooler bluish-green of Chivor. This stone's colour places it firmly in the Muzo tradition. The host rock is Cretaceous black shale, and the crystals form within calcite veins created by hydrothermal fluids.</p>
 
-<!-- ─── SPREAD 5: BACK COVER ─── -->
-<div class="spread">
-  <div class="spread-inner">
-    <div class="page page-left back-cover">
+        <div class="sub-heading">Determination of Origin</div>
+        <p>AGL confirmed Colombian origin through analysis of three-phase fluid inclusions characteristic of Colombian material, the trace element profile showing low iron content, and spectroscopic features consistent with the sedimentary hydrothermal formation unique to Colombian deposits.</p>
+      </div>
 
-      <div class="back-leaf">
-        <svg width="40" height="50" viewBox="0 0 24 28" fill="none">
-          <path d="M12 2C12 2 4 8 4 16C4 20.4 7.6 24 12 24C16.4 24 20 20.4 20 16C20 8 12 2 12 2Z" stroke="#9A7B2F" stroke-width="0.7" fill="none" opacity="0.6"/>
-          <path d="M12 6V22" stroke="#9A7B2F" stroke-width="0.5" opacity="0.4"/>
-          <path d="M12 10C9.5 12 8 14 7.5 16" stroke="#9A7B2F" stroke-width="0.4" fill="none" opacity="0.35"/>
-          <path d="M12 13C14.5 15 16 17 16.5 18" stroke="#9A7B2F" stroke-width="0.4" fill="none" opacity="0.35"/>
+      <!-- SVG Map -->
+      <div style="display:flex; justify-content:center; margin: 4px 0;">
+        <svg viewBox="0 0 260 300" xmlns="http://www.w3.org/2000/svg" width="160" height="185">
+          <g transform="translate(30, 5) scale(0.85)">
+            <path d="M60,40 L100,25 L140,30 L160,50 L150,65 L130,70 L95,80 L70,70 L55,55Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+            <path d="M160,50 L185,40 L200,50 L195,65 L175,70 L150,65Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+            <path d="M20,55 L40,35 L60,40 L55,55 L70,70 L95,80 L100,100 L90,120 L70,125 L50,110 L30,95 L15,75Z" fill="var(--emerald)" stroke="#1B5A3A" stroke-width="0.8"/>
+            <path d="M15,75 L30,95 L50,110 L45,130 L25,135 L10,115 L5,95Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+            <path d="M25,135 L45,130 L50,110 L70,125 L80,150 L75,180 L60,210 L40,215 L25,195 L15,165Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+            <path d="M95,80 L130,70 L150,65 L175,70 L195,65 L210,80 L215,110 L210,150 L195,190 L175,220 L155,250 L130,270 L110,275 L90,265 L75,240 L65,220 L60,210 L75,180 L80,150 L70,125 L90,120 L100,100Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+            <path d="M75,180 L80,150 L100,160 L115,175 L110,200 L90,210 L75,200Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+            <path d="M110,200 L130,195 L140,215 L125,230 L110,225Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+            <path d="M130,260 L145,250 L150,265 L140,275 L130,270Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+            <path d="M60,210 L65,220 L75,240 L90,265 L100,290 L95,320 L85,345 L75,355 L70,340 L65,310 L55,280 L45,250 L40,215Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+            <path d="M25,195 L40,215 L45,250 L55,280 L65,310 L70,340 L75,355 L65,360 L55,340 L45,310 L35,275 L25,240 L18,210Z" fill="#C8BFA8" stroke="#B8B0A0" stroke-width="0.5"/>
+            <text x="42" y="95" font-family="Jost,sans-serif" font-size="8" fill="#F5F0E8" font-weight="400" letter-spacing="0.06em">Colombia</text>
+            <circle cx="55" cy="78" r="3" fill="var(--gold)"/>
+            <circle cx="55" cy="78" r="3" fill="var(--gold)" opacity="0.6" style="animation: pulse 2.5s ease-in-out infinite;"/>
+            <line x1="58" y1="76" x2="78" y2="64" stroke="var(--gold)" stroke-width="0.5" opacity="0.6"/>
+            <text x="80" y="62" font-family="Jost,sans-serif" font-size="7" fill="var(--gold)" font-weight="400" letter-spacing="0.08em">Muzo</text>
+          </g>
         </svg>
       </div>
+      <div style="text-align:center; margin-bottom:2px;">
+        <span style="font-family:var(--font-ui); font-size:7px; font-weight:300; letter-spacing:0.2em; color:var(--mist);">5&deg;32&prime;N &nbsp; 74&deg;06&prime;W</span>
+      </div>
 
-      <div class="back-rule"></div>
-      <div class="back-jardin">JARDIN</div>
-      <div class="back-brand">ABC GEMS</div>
-      <div class="back-url">abcgems.com</div>
-      <div class="back-closing">Every stone has a story.</div>
+      <div class="pull-quote" style="padding-top:6px;">
+        <div class="pull-quote-text" style="font-size:12px;">&ldquo;Since more than five centuries, Colombia has been the prime provenance of the world's finest emeralds.&rdquo;</div>
+      </div>
 
     </div>
+    <div class="page-num-bottom">5</div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══ SPREAD 4: GEOLOGY + JARDIN ═══ -->
+<div class="spread">
+  <div class="spread-inner">
+
+    <!-- Page 6: Geology & Age -->
+    <div class="page page-left">
+    <div class="running-header">6.24 CT &nbsp;&middot;&nbsp; Colombian Emerald</div>
+    <div class="page-content">
+
+      <div class="chapter-title">Geology &amp; Age</div>
+      <div class="gold-rule"></div>
+
+      <div class="two-col" style="flex:1;">
+        <p>The genesis of Colombian emeralds is tied to the formation of the Andes themselves. The Nazca plate, subducting beneath the South American plate as part of the Pacific Ring of Fire, has been driving westward at several centimetres per year for tens of millions of years. This collision formed the Cordillera Oriental and created the conditions for emerald mineralisation in the black shale formations of what is now Boyac&aacute; province.</p>
+
+        <p>The growth process is a story of hot, briny fluids circulating through fractured rock. These hydrothermal solutions leached beryllium from surrounding sediments and carried chromium and vanadium from organic-rich shales into cavities and fractures where beryl crystals could nucleate and grow. The meeting of beryllium and chromium — two elements that geological processes almost always separate into different rock types and different depths — is the essential improbability at the heart of every emerald. It is why emeralds are, and will always be, rare.</p>
+
+        <p>Radiometric dating places the formation of Colombian emeralds at 30 to 38 million years ago — the late Eocene to early Oligocene. This is ancient by any human measure, but relatively young in geological terms. Zimbabwean emeralds from Sandawana formed approximately 2,600 million years ago. Brazilian material from Itabira dates to around 500 million years. Colombian emeralds are, by the standards of their species, a recent miracle.</p>
+
+        <p>The temperatures at which Colombian emeralds formed — approximately 300 to 360 degrees Celsius, significantly lower than the pegmatitic conditions that produce emeralds elsewhere — contribute to their distinctive colour and inclusion characteristics. The relatively gentle thermal environment allowed the slow incorporation of chromium into the crystal structure, producing the warm, saturated colour that distinguishes Colombian material from all other sources.</p>
+
+        <p>The stone in the reader's hands began as a hot saline fluid moving through fractured shale in the Andes, thirty million years before any human being walked those mountains. Every element of its character — its colour, its clarity, its internal garden of inclusions — was determined in that moment of crystallisation, deep underground, in silence and darkness and extraordinary heat.</p>
+      </div>
+
+    </div>
+    <div class="page-num-bottom">6</div>
+    </div>
+
     <div class="spine"></div>
-    <div class="page page-right blank-page"></div>
+
+    <!-- Page 7: The Jardin -->
+    <div class="page page-right">
+    <div class="running-header">6.24 CT &nbsp;&middot;&nbsp; Colombian Emerald</div>
+    <div class="page-content">
+
+      <div class="chapter-title">The Jardin</div>
+      <div class="gold-rule"></div>
+
+      <div class="two-col" style="margin-bottom:10px;">
+        <p>The word <em>jardin</em> — French for garden — is the trade term for the internal world of inclusions within an emerald. Unlike diamonds, where inclusions are defects to be minimised, the jardin of an emerald is its autobiography. The microscopic features trapped inside are witnesses to its formation millions of years ago, deep in the earth. They record the temperature, the chemistry, the pressure of the moment the crystal grew. No two jardins are alike. No two emeralds are alike.</p>
+      </div>
+
+      <div class="full-img" style="height:42%; margin-bottom:0;">
+        <img src="./emerald-3_EDIT_01_HIgh_Res-1920x1281__1_.jpg" alt="Emerald inclusions under magnification">
+      </div>
+
+      <div style="font-family:var(--font-body); font-style:italic; font-size:8px; line-height:1.5; color:var(--mist); text-align:center; margin: 8px 0 10px; padding: 0 10px;">
+        Three-phase fluid inclusions within this Colombian emerald, photographed at high magnification. The blocky crystal formations, gas bubbles, and jagged cavities are signatures of Colombian origin that no laboratory can replicate and no synthetic can reproduce.
+      </div>
+
+      <div class="two-col" style="flex:1;">
+        <p>The inclusions visible here — three-phase fluid inclusions with jagged outlines, containing colourless blocky salt crystals and roundish gas bubbles — are characteristic of Colombian emeralds and were central to the AGL laboratory's confirmation of this stone's origin. What reads to the untrained eye as imperfection is, to the gemologist, a fingerprint. These features have been inside this stone for thirty million years. They were here long before any human hand touched it.</p>
+      </div>
+
+    </div>
+    <div class="page-num-bottom">7</div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══ SPREAD 5: TREATMENT + CERTIFICATION ═══ -->
+<div class="spread">
+  <div class="spread-inner">
+
+    <!-- Page 8: Treatment -->
+    <div class="page page-left">
+    <div class="running-header">6.24 CT &nbsp;&middot;&nbsp; Colombian Emerald</div>
+    <div class="page-content">
+
+      <div class="chapter-title">Treatment</div>
+      <div class="gold-rule"></div>
+
+      <div class="two-col" style="flex:1;">
+        <p>Emeralds fracture. The tectonic conditions under which they form — the same pressures and temperatures that create the crystals — also subject them to stress. Chromium, replacing aluminium in the beryl lattice, introduces structural strain that makes the crystal more brittle than other beryls. Despite the most skilful cutting, virtually all emeralds retain some surface-reaching fissures. This is not a defect of the species. It is a consequence of the same geological forces that make emeralds beautiful.</p>
+
+        <p>The treatment is simple in principle: by filling surface-reaching fissures with oil, resin, or wax, the transparency of the stone is enhanced. Light passes through the filler rather than scattering at the air-crystal boundary within the fissure. This practice is centuries old — documented in pre-Columbian South America, where the Muisca people used cedar oil to bring out the brilliance of their stones, and referenced in European gem trade records as early as the sixteenth century. It is not a correction of a flaw. It is a continuation of a tradition as old as the trade itself.</p>
+
+        <p>Gemological laboratories grade clarity enhancement on a scale from insignificant through minor, moderate, and significant. This stone shows minor clarity enhancement — the level the trade broadly considers standard and acceptable in natural emeralds of any quality. The AGL report documents this treatment with full transparency.</p>
+
+        <p>The process is reversible and can be refreshed. Oil and resin can dry out over decades, and the stone can be cleaned and re-treated to restore its original appearance. This is a feature of emerald ownership, not a limitation — it places the owner in an ongoing relationship with the stone, maintaining it as one would maintain any object of lasting value.</p>
+
+        <p>Minor clarity enhancement does not diminish the natural origin, geological age, or intrinsic character of this stone. It is part of its ongoing life as a gemstone — a life that began thirty million years ago and continues in the hands of its next custodian.</p>
+      </div>
+
+      <div class="pull-quote">
+        <div class="pull-quote-text">&ldquo;It is not a correction of a flaw. It is a continuation of a tradition.&rdquo;</div>
+      </div>
+
+    </div>
+    <div class="page-num-bottom">8</div>
+    </div>
+
+    <div class="spine"></div>
+
+    <!-- Page 9: Certification -->
+    <div class="page page-right">
+    <div class="running-header">6.24 CT &nbsp;&middot;&nbsp; Colombian Emerald</div>
+    <div class="page-content">
+
+      <div class="chapter-title">Certification</div>
+      <div class="gold-rule"></div>
+
+      <div class="two-col" style="margin-bottom:12px;">
+        <p>Independent laboratory certification provides verification that no dealer's assurance can replace. The American Gemological Laboratories maintains a reference collection of thousands of stones from every commercially relevant mine worldwide. Confirming "origin: Colombia" required the comparison of this stone's inclusion signatures, trace element chemistry, and spectroscopic profile against that reference database. In an era of sophisticated synthetics and treated stones, this confirmation is the foundation on which the stone's provenance rests.</p>
+      </div>
+
+      <div class="cert-box">
+        <div class="cert-header">
+          <div class="cert-inst">American Gemological Laboratories</div>
+          <div class="cert-sub">Colored Stone Report</div>
+        </div>
+
+        <div class="cert-row"><span class="cert-label">Certificate No.</span><span class="cert-value">US1093847</span></div>
+        <div class="cert-row"><span class="cert-label">Stone</span><span class="cert-value">Natural Emerald</span></div>
+        <div class="cert-row"><span class="cert-label">Weight</span><span class="cert-value">6.24 carats</span></div>
+        <div class="cert-row"><span class="cert-label">Measurements</span><span class="cert-value">11.2 &times; 9.1 &times; 6.8 mm</span></div>
+        <div class="cert-row"><span class="cert-label">Shape / Cut</span><span class="cert-value">Oval Brilliant</span></div>
+        <div class="cert-row"><span class="cert-label">Colour</span><span class="cert-value">Vivid Bluish-Green</span></div>
+        <div class="cert-row"><span class="cert-label">Tone</span><span class="cert-value">Medium-Dark</span></div>
+        <div class="cert-row"><span class="cert-label">Transparency</span><span class="cert-value">Transparent</span></div>
+        <div class="cert-row"><span class="cert-label">Clarity</span><span class="cert-value">Eye Clean</span></div>
+        <div class="cert-row"><span class="cert-label">Origin</span><span class="cert-value">Colombia</span></div>
+        <div class="cert-row"><span class="cert-label">Treatment</span><span class="cert-value">Minor clarity enhancement (oil/resin)</span></div>
+
+        <div style="text-align:center; margin-top:8px;">
+          <span class="origin-badge">
+            <svg width="8" height="8" viewBox="0 0 10 10" fill="none"><polyline points="2,5.5 4.5,8 8,3" stroke="currentColor" stroke-width="1.5"/></svg>
+            Origin Confirmed
+          </span>
+        </div>
+
+        <div class="cert-footer-text">The above conclusions are based on standard gemological examination.</div>
+      </div>
+
+      <div style="font-family:var(--font-body); font-style:italic; font-size:9px; color:var(--mist); text-align:center;">
+        The original laboratory report accompanies this stone.
+      </div>
+
+    </div>
+    <div class="page-num-bottom">9</div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ═══ SPREAD 6: IN CONTEXT + BACK COVER ═══ -->
+<div class="spread">
+  <div class="spread-inner">
+
+    <!-- Page 10: In Context -->
+    <div class="page page-left">
+    <div class="running-header">6.24 CT &nbsp;&middot;&nbsp; Colombian Emerald</div>
+    <div class="page-content">
+
+      <div class="chapter-title">In Context</div>
+      <div class="gold-rule"></div>
+
+      <div class="two-col" style="flex:1;">
+        <div class="sub-heading">On Colombian Emeralds</div>
+
+        <p>Colombian emeralds owe their colour primarily to chromium — unlike Zambian or Brazilian material, where vanadium plays a larger role and produces a cooler, more blue-shifted green. This chromium dominance, combined with the hydrothermal sedimentary formation process unique to Colombian deposits, creates a warmer, more saturated green that the global market has long regarded as the benchmark for the species. The natural inclusions within Colombian stones — the three-phase fluid inclusions that serve as both fingerprint and proof of origin — are features that no synthetic process has successfully replicated with the complexity of nature. The saturation profile of fine Colombian material remains unique to its geological environment.</p>
+
+        <p>Within Colombian production, the Muzo and Chivor districts represent two distinct colour expressions. Chivor tends toward a cooler, bluish-green — beautiful, but different in character from what the trade considers the most Colombian of colours. Muzo produces a warmer, slightly yellowish-green with a velvety quality that collectors describe as the definitive expression of the species. This 6.24-carat oval, with its vivid pure green saturation and medium-dark tone, sits at the finest expression of the Muzo profile — the colour that has defined what emerald means for five centuries.</p>
+
+        <p>Fine Colombian emeralds above three carats with laboratory-confirmed origin and minor oil represent the category most resistant to the pressures reshaping the coloured stone market. As lab-grown emeralds flood the mid-market at a fraction of the cost, serious buyers are doubling down on certified natural stones with documented provenance. The story matters more now than at any point in the past decade. A stone without a story is a commodity. A stone with a confirmed origin, a geological age, and a documented chain of custody is something else entirely.</p>
+      </div>
+
+      <div style="margin-top:auto; padding-top:10px; border-top:1px solid rgba(107,101,88,0.12); text-align:center;">
+        <span style="font-family:var(--font-body); font-style:italic; font-size:9.5px; color:var(--mist);">This stone was selected as representative of Colombian emerald at its most characteristic.</span>
+      </div>
+
+    </div>
+    <div class="page-num-bottom">10</div>
+    </div>
+
+    <div class="spine"></div>
+
+    <!-- Page 11: Back Cover -->
+    <div class="page page-right back-cover">
+
+    <div class="back-leaf">
+      <svg width="40" height="48" viewBox="0 0 24 28" fill="none">
+        <path d="M12 2C12 2 4 8 4 16C4 20.4 7.6 24 12 24C16.4 24 20 20.4 20 16C20 8 12 2 12 2Z" stroke="#9A7B2F" stroke-width="0.7" fill="none" opacity="0.6"/>
+        <path d="M12 6V22" stroke="#9A7B2F" stroke-width="0.5" opacity="0.4"/>
+        <path d="M12 10C9.5 12 8 14 7.5 16" stroke="#9A7B2F" stroke-width="0.4" fill="none" opacity="0.35"/>
+        <path d="M12 13C14.5 15 16 17 16.5 18" stroke="#9A7B2F" stroke-width="0.4" fill="none" opacity="0.35"/>
+      </svg>
+    </div>
+
+    <div class="gold-rule-center" style="width:35%; margin-bottom:16px;"></div>
+    <div class="back-jardin">JARDIN</div>
+    <div class="back-brand">ABC GEMS</div>
+    <div class="back-url">abcgems.com</div>
+    <div class="back-closing">Every stone has a story.</div>
+
+    </div>
+
   </div>
 </div>
 
@@ -1069,14 +965,14 @@ body::before {
 </div><!-- /viewport -->
 
 <!-- Navigation -->
-<button class="nav-arrow nav-prev" id="prevBtn" aria-label="Previous spread">
+<button class="nav-arrow nav-prev" id="prevBtn" aria-label="Previous page">
   <svg viewBox="0 0 24 24"><polyline points="15,4 7,12 15,20"/></svg>
 </button>
-<button class="nav-arrow nav-next show" id="nextBtn" aria-label="Next spread">
+<button class="nav-arrow nav-next show" id="nextBtn" aria-label="Next page">
   <svg viewBox="0 0 24 24"><polyline points="9,4 17,12 9,20"/></svg>
 </button>
 
-<div class="spread-counter" id="counter">1 / 5</div>
+<div class="page-counter" id="counter">1 / 6</div>
 
 <div class="keyboard-hint" id="hint">
   <kbd>&larr;</kbd> <kbd>&rarr;</kbd> to navigate
@@ -1113,7 +1009,6 @@ body::before {
   prevBtn.addEventListener('click', goPrev);
   nextBtn.addEventListener('click', goNext);
 
-  // Touch / swipe
   var touchStartX = 0;
   document.addEventListener('touchstart', function(e) { touchStartX = e.changedTouches[0].screenX; });
   document.addEventListener('touchend', function(e) {
@@ -1121,11 +1016,9 @@ body::before {
     if (Math.abs(dx) > 50) { dx < 0 ? goNext() : goPrev(); }
   });
 
-  // Init
   prevBtn.classList.remove('show');
   document.getElementById('viewport').classList.add('loaded');
 
-  // Fade hint
   setTimeout(function() { hint.style.opacity = '0'; }, 3000);
   setTimeout(function() { hint.style.display = 'none'; }, 4500);
 })();
